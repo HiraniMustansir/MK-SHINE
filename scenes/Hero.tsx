@@ -95,7 +95,7 @@ export function Hero() {
     const observer = new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting), { threshold: 0.5 });
     if (root.current) observer.observe(root.current);
     const timer = window.setInterval(() => {
-      if (visible && !document.hidden && !document.querySelector("dialog[open]")) stepRef.current(1);
+      if (visible && scrollY < 8 && !document.hidden && !document.querySelector("dialog[open]")) stepRef.current(1);
     }, AUTOPLAY * 1000);
     return () => {
       window.clearInterval(timer);
@@ -111,7 +111,7 @@ export function Hero() {
       const focus = document.activeElement;
       // A click on the page puts focus on <main>, which counts as nowhere in particular.
       const nowhere = focus === document.body || focus?.id === "main";
-      if (!(nowhere && scrollY < innerHeight * 0.5) && !root.current?.contains(focus)) return;
+      if (!(nowhere && scrollY < 40) && !root.current?.contains(focus)) return;
       e.preventDefault();
       setPlaying(false);
       stepRef.current(e.key === "ArrowRight" ? 1 : -1);
@@ -179,6 +179,7 @@ export function Hero() {
       id="top"
       data-tone={tone}
       data-scene-tone={tone}
+      data-active={active}
       className="hero scene relative overflow-clip"
       style={{ "--next": "var(--tone)" } as React.CSSProperties}
     >
@@ -229,7 +230,7 @@ export function Hero() {
         onPointerDown={onPointerDown}
       >
         {products.map((p, i) => (
-          <li key={p.slug} style={place(wrapSide(i)) as React.CSSProperties}>
+          <li key={p.slug} data-on={i === active} style={place(wrapSide(i)) as React.CSSProperties}>
             <a
               href={`/?product=${p.slug}`}
               data-product={p.slug}
@@ -260,7 +261,7 @@ export function Hero() {
         <button
           type="button"
           onClick={() => setPlaying((v) => !v)}
-          className="absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.5rem,calc(3.5svh-0.75rem))] z-20 grid size-12 place-items-center md:right-[min(4vw,4rem)]"
+          className="hero-pause absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.5rem,calc(3.5svh-0.75rem))] z-20 grid size-12 place-items-center md:right-[min(4vw,4rem)]"
           aria-label={playing ? "Pause the carousel" : "Play the carousel"}
         >
           <svg viewBox="0 0 24 24" className="h-6" fill="currentColor" aria-hidden="true">

@@ -1,6 +1,9 @@
-import { blendLab, toneHex, type Tone } from "@/lib/liquid";
+import { blendLab, liquid, toneHex, type Tone } from "@/lib/liquid";
+import { PINNED } from "@/lib/motion";
 
 type Scene = { el: HTMLElement; top: number; bottom: number };
+/** A colour and the page position where it takes over from the one before. */
+export type Layer = { tone: Tone; top: number };
 
 /** Half the height of the band in which one scene's colour turns into the next. */
 export const BAND = 0.26;
@@ -10,7 +13,13 @@ export const BAND = 0.26;
  * changes, so nothing has to read layout while scrolling.
  */
 export function watchScenes(onChange?: () => void) {
-  const els = [...document.querySelectorAll<HTMLElement>("main [data-scene-tone]")];
+  // Pinned, the six products are one scene whose colour changes; otherwise they are six.
+  const query = matchMedia(PINNED);
+  const find = () =>
+    [...document.querySelectorAll<HTMLElement>("main [data-scene-tone]")].filter(
+      (el) => el.dataset.when === undefined || (el.dataset.when === "pinned") === query.matches,
+    );
+  let els = find();
   let scenes: Scene[] = [];
   const measure = () => {
     scenes = els.map((el) => {
@@ -21,32 +30,50 @@ export function watchScenes(onChange?: () => void) {
     });
   };
   const update = () => {
+    els = find();
     measure();
     onChange?.();
   };
   measure();
   const observer = new ResizeObserver(update);
-  for (const el of els) observer.observe(el);
+  for (const el of document.querySelectorAll("main [data-scene-tone]")) observer.observe(el);
   window.addEventListener("resize", update);
 
+  const layers = (): Layer[] => {
+    const y = window.scrollY;
+    const h = innerHeight;
+    return scenes.flatMap((s): Layer[] => {
+      if (s.el.dataset.when !== "pinned") return [{ tone: s.el.dataset.sceneTone as Tone, top: s.top }];
+      // On the way in, the first colour climbs faster than the page, and is in place when it pins.
+      const { from, to, edge } = liquid.flood;
+      const q = Math.min(1, y / Math.max(1, s.top));
+      const list: Layer[] = [{ tone: from, top: q < 1 ? y + h * (1.3 - 1.6 * q) : s.top - h * 0.3 }];
+      if (from !== to) list.push({ tone: to, top: y + h * edge });
+      return list;
+    });
+  };
+
   return {
-    get list() {
-      return scenes;
+    layers,
+    /** Where the last liquid scene ends, in page pixels. */
+    get end() {
+      return scenes.at(-1)?.bottom ?? 0;
     },
     /** The tone behind a point, given as its distance from the top of the window. */
     toneAt(y: number): Tone {
       const page = y + window.scrollY;
-      return ((scenes.findLast((s) => s.top <= page) ?? scenes[0])?.el.dataset.sceneTone ?? "foam") as Tone;
+      const list = layers();
+      return (list.findLast((s) => s.top <= page) ?? list[0])?.tone ?? "foam";
     },
     /** The blended colour behind a point, as CSS, following the canvas. */
     colourAt(y: number): string {
       const page = y + window.scrollY;
       const band = innerHeight * BAND;
-      const tone = (s?: Scene) => (s?.el.dataset.sceneTone ?? "foam") as Tone;
-      const next = scenes.findIndex((s, i) => i > 0 && Math.abs(s.top - page) < band);
+      const list = layers();
+      const next = list.findIndex((s, i) => i > 0 && Math.abs(s.top - page) < band);
       if (next < 0) return toneHex[this.toneAt(y)];
-      const t = (page - scenes[next]!.top + band) / (band * 2);
-      return blendLab(tone(scenes[next - 1]), tone(scenes[next]), t * t * (3 - 2 * t));
+      const t = (page - list[next]!.top + band) / (band * 2);
+      return blendLab(list[next - 1]!.tone, list[next]!.tone, t * t * (3 - 2 * t));
     },
     stop() {
       observer.disconnect();
@@ -55,7 +82,11 @@ export function watchScenes(onChange?: () => void) {
   };
 }
 
-/** Runs once per frame at most, while scrolling. Returns its own clean-up. */
+const movers = new Set<() => void>();
+/** For scenes that move without the page scrolling. */
+export const notifyMove = () => movers.forEach((run) => run());
+
+/** Runs once per frame at most, while anything moves. Returns its own clean-up. */
 export function onScrollFrame(run: () => void) {
   let frame = 0;
   const request = () => {
@@ -65,8 +96,10 @@ export function onScrollFrame(run: () => void) {
     });
   };
   window.addEventListener("scroll", request, { passive: true });
+  movers.add(request);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener("scroll", request);
+    movers.delete(request);
   };
 }

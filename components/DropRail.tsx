@@ -5,7 +5,7 @@ import { products } from "@/content/products";
 import { onScrollFrame, watchScenes } from "@/lib/scenes";
 
 /** Six liquid drops that show where you are in the six floods. */
-export function DropRail() {
+export function DropRail({ onPick }: { onPick: (index: number) => boolean }) {
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
 
@@ -52,6 +52,12 @@ export function DropRail() {
               <li key={p.slug} data-mark data-tone="rose" className="tone-text">
                 <a
                   href={`#flood-${p.slug}`}
+                  onClick={(e) => {
+                    // Pinned, the products share one place, so the link has no spot to go to.
+                    if (!onPick(i)) return;
+                    e.preventDefault();
+                    e.nativeEvent.stopPropagation();
+                  }}
                   aria-label={`${p.name}, ${p.variant}`}
                   aria-current={i === active ? "step" : undefined}
                   className="grid size-11 place-items-center md:size-12"

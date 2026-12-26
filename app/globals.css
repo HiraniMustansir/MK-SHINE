@@ -139,7 +139,7 @@
       color-mix(in oklab, var(--tone), var(--next, var(--tone)))
     );
   }
-  .scene[data-late] {
+  .scene[data-late], .scene-late {
     background: linear-gradient(
       to bottom in oklab,
       var(--prev),
@@ -246,6 +246,7 @@
     width: 44px;
     justify-content: center;
     writing-mode: vertical-rl;
+    white-space: nowrap;
     font-size: 0.9375rem;
   }
   @media (min-width: 48rem) { .skip-range { top: calc(50% + 9.5rem); right: 1.375rem; } }
@@ -296,6 +297,107 @@
 
 /* The rail needs JavaScript to know which liquid it sits on. */
 @media (scripting: none) { .rail { display: none; } }
+
+/* Too short for the drops: only the way out stays. */
+@media (max-height: 36.99rem) {
+  .rail nav { display: none; }
+  .rail .skip-range { top: 6rem; }
+}
+
+/* The six products share one pinned screen (PINNED in lib/motion.ts). Everyone else, with
+   reduced motion, a very short window or no JavaScript, gets six normal sections. */
+.floods { z-index: 10; }
+.flood-crest, .flood-base { display: none; }
+.flood-bubble { display: inline-block; flex: none; width: 0.5em; height: 0.5em; margin-top: 0.5em; border-radius: 50%; background: currentColor; }
+.arc { isolation: isolate; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 37rem) and (scripting: enabled) {
+  .floods { height: 550svh; } /* the screen itself plus 4.5 screens of scroll */
+  .floods-stage { position: sticky; top: 0; height: 100svh; overflow: clip; pointer-events: none; }
+  .floods-stage[data-fixed="true"] { position: fixed; inset: 0 0 auto; }
+  .hero[data-handed="true"] .arc > li[data-on="true"] > a { opacity: 0; }
+
+  .flood.scene {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding-top: 4.5rem;
+    padding-bottom: 5.5rem;
+    background: none;
+    grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
+    align-content: stretch;
+  }
+  .flood[data-on="false"] { opacity: 0; }
+  .flood[data-on="true"] :is(a, button) { pointer-events: auto; }
+  .flood [data-part] { will-change: transform, opacity; }
+  .flood [data-part="pack"] { transform-origin: 50% 100%; }
+  .flood [data-part="rest"], .flood [data-part="line"], .flood [data-part="feature"] { transform-origin: 0 50%; }
+  .flood-visual { height: auto; min-height: 0; --pack-h: min(43svh, 105vw); }
+  .flood-copy { margin-top: 0.75rem; }
+  .flood-name { font-size: min(11.5vw, 5.4svh); }
+
+  /* Without the canvas: the first colour climbs over the hero's as a soft-edged sheet. */
+  html:not(.liquid) .floods { background: var(--hero-tone); }
+  .flood-base {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 260svh;
+    background: linear-gradient(to bottom in oklab, transparent, var(--base, var(--color-liquid-rose)) 52svh);
+  }
+  .liquid .flood-base { display: none; }
+  /* A soft-edged body of the incoming liquid that passes in front of everything. */
+  .flood-crest {
+    display: block;
+    visibility: hidden;
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 auto;
+    height: 182svh;
+    will-change: transform;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--crest) 10%, transparent) 5.7%,
+      color-mix(in srgb, var(--crest) 50%, transparent) 14.3%,
+      color-mix(in srgb, var(--crest) 90%, transparent) 22.9%,
+      var(--crest) 28.6%,
+      var(--crest) 70%,
+      color-mix(in srgb, var(--crest) 90%, transparent) 76%,
+      color-mix(in srgb, var(--crest) 50%, transparent) 85%,
+      color-mix(in srgb, var(--crest) 10%, transparent) 94%,
+      transparent
+    );
+  }
+
+  .flood-crest > span {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.75) 0 7%, rgb(255 255 255 / 0.12) 16% 58%, rgb(255 255 255 / 0.42) 70%);
+  }
+  .hero-pause { transition: opacity 200ms; }
+  .hero[data-handed="true"] :is(.hero-caption, .hero-pause:not(:focus-visible)) { opacity: 0; }
+
+  @media (max-width: 47.99rem) {
+    /* One line of copy and the features; the full text is one tap away. */
+    .flood-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .flood-features { grid-template-columns: 1fr 1fr; font-size: 0.9375rem; line-height: 1.35; column-gap: 0.75rem; row-gap: 0.35rem; margin-top: 0.6rem; }
+    .flood-variant { margin-top: 0.4rem; font-size: 1.125rem; }
+    .flood .btn { margin-top: 0.75rem; min-height: 46px; }
+  }
+  @media (max-width: 47.99rem) and (max-height: 46rem) {
+    .flood.scene { padding-top: 3rem; grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); }
+    .flood-visual { --pack-h: 31svh; }
+    .flood-features { font-size: 0.875rem; }
+  }
+  @media (min-width: 48rem) {
+    .floods { height: 700svh; }
+    .flood.scene { padding-block: 5.5rem 2rem; grid-template-rows: minmax(0, 1fr); align-items: center; }
+    .flood-visual { --pack-h: min(66svh, 48vw); }
+    .flood-copy { margin-top: 0; }
+    .flood-name { font-size: clamp(3rem, min(8.6vw, 15svh), 9rem); }
+  }
+}
 
 /* The header carries no bar of its own colour, only a soft veil of the liquid behind it. */
 .site-header::before {

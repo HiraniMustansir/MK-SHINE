@@ -9,6 +9,9 @@ export { gsap, useGSAP };
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
+/** When the six products share one pinned screen. Same condition as in globals.css. */
+export const PINNED = "(prefers-reduced-motion: no-preference) and (min-height: 37rem)";
+
 /** Durations and eases from the PRD's motion table. */
 export const motion = {
   step: { duration: 0.8, ease: "power3.inOut" },

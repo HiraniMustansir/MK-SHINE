@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { gsap, MOTION_OK } from "@/lib/motion";
+import { scroller } from "@/lib/scroll";
 
 /** Smooths the wheel and anchor jumps. Touch scrolling stays native. */
 export function SmoothScroll() {
@@ -15,8 +16,10 @@ export function SmoothScroll() {
       const lenis = new Lenis({ anchors: { duration: 1 }, autoToggle: true });
       const raf = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(raf);
+      scroller.lenis = lenis;
       stop = () => {
         gsap.ticker.remove(raf);
+        scroller.lenis = null;
         lenis.destroy();
       };
     });

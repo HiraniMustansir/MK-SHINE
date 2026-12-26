@@ -13,7 +13,7 @@ export function Range() {
   const shown = products.filter((p) => filter === "All" || p.category === filter);
 
   return (
-    <section id="range" data-tone="foam" data-scene-tone="foam" className="scene pt-28 pb-[30svh] md:pt-40"
+    <section id="range" data-tone="foam" data-scene-tone="foam" className="scene scene-late pt-28 pb-[30svh] md:pt-40"
       style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-navy)" } as React.CSSProperties}
     >
       <div className="gutter">

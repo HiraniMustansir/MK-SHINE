@@ -163,22 +163,23 @@ export function createLiquid(canvas: HTMLCanvasElement) {
     /** Draws if anything can be seen. */
     frame(time: number) {
       const scrollY = window.scrollY;
-      const list = scenes.list;
-      const last = list.at(-1);
       // Solid sections cover the canvas after the last liquid scene.
-      if (rendered && last && last.bottom < scrollY) return;
+      if (rendered && scenes.end < scrollY) return;
 
       const moved = scrollY - lastY;
       if (lastY >= 0) liquid.turbulence = Math.min(1, liquid.turbulence + Math.abs(moved) / 1500);
       liquid.turbulence *= 0.96;
       settleRipples();
-      const busy = dirty || moved !== 0 || liquid.ripples.length > 0;
+      const flooding = liquid.flood.from !== liquid.flood.to;
+      if (flooding) liquid.turbulence = Math.max(liquid.turbulence, 0.6);
+      const busy = dirty || moved !== 0 || flooding || liquid.ripples.length > 0;
       odd = !odd;
       if (!busy && odd) return; // A resting liquid needs only half the frames.
       lastY = scrollY;
       dirty = false;
 
-      const band = height * BAND;
+      const band = innerHeight * BAND;
+      const list = scenes.layers();
       let first = list.findLastIndex((s) => s.top + band * 1.6 < scrollY);
       if (first < 0) first = 0;
       const { uColour, uEdge, uRipple, uRippleColour } = uniforms;
@@ -187,7 +188,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
         const s = list[first + i];
         if (s) {
           const isHero = first + i === 0;
-          tail = labs[isHero ? liquid.heroBase : (s.el.dataset.sceneTone as Tone)];
+          tail = labs[isHero ? liquid.heroBase : s.tone];
         }
         uColour.value[i]!.copy(tail);
         uEdge.value[i] = s && i > 0 ? (s.top - scrollY) * ratio : 1e6;

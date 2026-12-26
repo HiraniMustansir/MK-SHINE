@@ -60,6 +60,11 @@ export type Ripple = { tone: Tone; x: number; y: number; progress: number };
 export const liquid = {
   heroBase: "rose" as Tone,
   ripples: [] as Ripple[],
+  /**
+   * The pinned products. `to` climbs through `from`; `edge` is the middle of the blend
+   * between them, in window heights from the top.
+   */
+  flood: { from: "rose" as Tone, to: "rose" as Tone, edge: 1.3 },
   /** 0 is calm, 1 is stirred. Scenes push it up; the canvas lets it settle. */
   turbulence: 0,
 };
