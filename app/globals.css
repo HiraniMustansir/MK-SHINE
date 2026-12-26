@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0a1e4a;
+  --color-foam: #eef7fb;
+  --color-ring-red: #c8442b;
+  --color-liquid-rose: #d3145f;
+  --color-liquid-lemon: #f4e04d;
+  --color-liquid-milk-rose: #f5c6da;
+  --color-liquid-gel: #e3b21c;
+  --color-liquid-power: #1b2fb3;
+  --color-liquid-aqua: #35afdd;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+/* The surface and text colour of whichever tone is in scope. */
+@theme inline {
+  --color-tone: var(--tone);
+  --color-on-tone: var(--on-tone);
+}
+
+/* Tones: every surface sets one of these and children read it. */
+@layer base {
+  :root, [data-tone="foam"] { --tone: var(--color-foam); --on-tone: var(--color-navy); }
+  [data-tone="navy"] { --tone: var(--color-navy); --on-tone: #fff; }
+  [data-tone="rose"] { --tone: var(--color-liquid-rose); --on-tone: #fff; }
+  [data-tone="lemon"] { --tone: var(--color-liquid-lemon); --on-tone: var(--color-navy); }
+  [data-tone="milk-rose"] { --tone: var(--color-liquid-milk-rose); --on-tone: var(--color-navy); }
+  [data-tone="gel"] { --tone: var(--color-liquid-gel); --on-tone: var(--color-navy); }
+  [data-tone="power"] { --tone: var(--color-liquid-power); --on-tone: #fff; }
+  [data-tone="aqua"] { --tone: var(--color-liquid-aqua); --on-tone: var(--color-navy); }
+
+  /* Buttons. Ring red all but disappears on the liquids, so it is used on navy
+     and foam only; on a liquid the main button is white or navy instead. */
+  :root, [data-tone="foam"] { --main: var(--color-ring-red); --on-main: #fff; --second: var(--color-navy); --on-second: #fff; }
+  [data-tone="navy"] { --main: var(--color-ring-red); --on-main: #fff; --second: #fff; --on-second: var(--color-navy); }
+  [data-tone="rose"], [data-tone="power"] { --main: #fff; --on-main: var(--color-navy); --second: var(--color-navy); --on-second: #fff; }
+  [data-tone="lemon"], [data-tone="milk-rose"], [data-tone="gel"], [data-tone="aqua"] {
+    --main: var(--color-navy); --on-main: #fff; --second: #fff; --on-second: var(--color-navy);
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+  html:has(dialog[open]) { overflow: hidden; }
+  body {
+    background: var(--color-foam);
+    color: var(--color-navy);
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    font-weight: 450;
+    font-stretch: 100%;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  :focus-visible { outline: 3px solid var(--on-tone); outline-offset: 4px; border-radius: 4px; }
+  ::selection { background: var(--color-navy); color: #fff; }
+  button { cursor: pointer; }
+}
+
+@utility surface {
+  background-color: var(--tone);
+  color: var(--on-tone);
+}
+
+@utility gutter {
+  padding-inline: max(1.25rem, env(safe-area-inset-left), min(5vw, 5rem));
+}
+
+/* Type roles */
+@utility type-display {
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  font-size: clamp(3rem, 11vw, 11rem);
+}
+@utility type-section {
+  font-stretch: 115%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  text-wrap: balance;
+}
+@utility type-label {
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 1.5rem;
+    border-radius: 14px;
+    font-weight: 650;
+    font-size: 1rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+  .btn-main { background: var(--main); color: var(--on-main); }
+  .btn-second { background: var(--second); color: var(--on-second); }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .text-link:hover { text-decoration-thickness: 4px; }
+
+  /* A pack: the image never exceeds its own pixels, and always casts a contact shadow. */
+  .pack { position: relative; display: grid; justify-items: center; align-items: end; isolation: isolate; }
+  .pack img {
+    height: min(var(--pack-h, 400px), var(--pack-max));
+    width: auto;
+    max-width: none;
+  }
+  .pack::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -4%;
+    right: -4%;
+    bottom: -2.5%;
+    height: 9%;
+    background: radial-gradient(closest-side, rgb(5 14 38 / 0.55), rgb(5 14 38 / 0.22) 55%, transparent);
+  }
+  .pack[data-shadow="off"]::after { display: none; }
+
+  .numeral {
+    font-stretch: 125%;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--on-tone);
+    user-select: none;
+  }
+
+  /* Hero: pack height and floor follow the scene height, and the name hangs off
+     the top of the active pack, so nothing collides on short or narrow screens. */
+  .hero {
+    --h: max(100svh, 740px);
+    --active-h: min(var(--h) * 0.39, var(--h) * 1.3 - 740px);
+    --floor: calc(var(--h) * 0.35 - var(--active-h) * 0.5);
+    --step: 46vw;
+    height: var(--h);
+  }
+  .hero-name {
+    bottom: calc(var(--floor) + var(--active-h) - 0.15em);
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      --h: max(100svh, 640px);
+      --active-h: min(var(--h) * 0.52, 37vw);
+      --floor: calc(var(--h) * 0.38 - var(--active-h) * 0.5);
+      --step: 22vw;
+    }
+    .hero-name {
+      bottom: calc(var(--floor) + var(--active-h) - 0.95em);
+      grid-template-columns: 1fr calc(var(--active-h) * 0.72) 1fr;
+    }
+  }
+
+  /* Arc places: --side is the signed distance from the active pack, --away its size. */
+  .arc { perspective: 1400px; }
+  .arc > li {
+    --side: 0;
+    --away: 0;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    --pack-h: calc(var(--active-h) - var(--away) * var(--active-h) * 0.17);
+    transform: translateX(-50%) translateX(calc(var(--side) * var(--step))) translateY(calc(var(--away) * var(--active-h) * 0.042))
+      rotateY(calc(var(--turn) * 1deg));
+  }
+
+  .site-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+}
+
+/* The rail needs JavaScript to know which liquid it sits on. */
+@media (scripting: none) { .rail { display: none; } }
+
+.site-header { transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
