@@ -1,7 +1,7 @@
 import { startAbout } from "@/lib/about-motion";
-import { startAudience } from "@/lib/audience-motion";
 import { gsap, MOTION_OK } from "@/lib/motion";
 import { startRange } from "@/lib/range-motion";
+import { startRise } from "@/lib/rise-motion";
 
 /** Starts the lower scenes. Each runs only while its query matches and cleans up after itself. */
 export function startScenes() {
@@ -12,7 +12,7 @@ export function startScenes() {
   };
   add("range", MOTION_OK, startRange);
   add("about", MOTION_OK, startAbout);
-  add("audience", MOTION_OK, startAudience);
+  mm.add(MOTION_OK, startRise);
 
   // The window needs its own code and a second WebGL context: only once it is a few screens away.
   let gone = false;

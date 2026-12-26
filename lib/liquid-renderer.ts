@@ -20,6 +20,7 @@ const fragmentShader = /* glsl */ `
   uniform float uStir;
   uniform float uPage; // Scroll position, in screens.
   uniform float uBand;
+  uniform vec3 uPointer; // x, y in pixels, and how much it has moved lately.
   uniform vec3 uColour[${MAX_COLOURS}];
   uniform float uEdge[${MAX_COLOURS}];
   uniform float uHero;
@@ -68,6 +69,14 @@ const fragmentShader = /* glsl */ `
     return mix(rgb * 12.92, 1.055 * pow(rgb, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, rgb));
   }
 
+  // The surface of the liquid: long folds, pushed about by slower ones.
+  float surface(vec2 p) {
+    float t = uTime * 0.045;
+    vec2 q = vec2(noise(p * 0.8 + vec2(t, -t * 0.7)), noise(p * 0.8 + vec2(-t * 0.8, t) + 7.3)) - 0.5;
+    float n = noise(p * vec2(0.75, 1.05) + q * 2.9 + vec2(t * 0.5, t * 0.3));
+    return sin(n * 15.0 + q.x * 5.0);
+  }
+
   void main() {
     vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
     vec2 p = px / min(uSize.x, uSize.y);
@@ -104,6 +113,19 @@ const fragmentShader = /* glsl */ `
     // One lamp, in the middle for the first scene, then to one side or the other as the page goes on.
     float away = smoothstep(0.0, 1.0, uPage);
     vec2 lamp = away * vec2(0.24 * sin(uPage * 0.8 + 0.6), -0.14);
+    // Light from the upper left on the folds. They mostly darken, so words stay readable.
+    vec2 s = p * 0.92 + vec2(0.0, uPage * 0.42);
+    vec2 reach = p - uPointer.xy / min(uSize.x, uSize.y);
+    float near = exp(-dot(reach, reach) * 9.0) * uPointer.z;
+    s += reach * near * 0.5;
+    float e = 0.012;
+    float h = surface(s);
+    vec2 tilt = vec2(surface(s + vec2(e, 0.0)) - h, surface(s + vec2(0.0, e)) - h) / e;
+    vec3 normal = normalize(vec3(-tilt * 0.16, 1.0));
+    float lit = dot(normal, normalize(vec3(-0.5, -0.62, 0.6)));
+    float shine = pow(max(dot(normal, normalize(vec3(-0.32, -0.45, 0.84))), 0.0), 26.0);
+    c *= mix(0.5, 1.1, smoothstep(-0.25, 0.95, lit));
+    c.x += shine * (0.05 + 0.05 * near);
     float edge = length((px / uSize - 0.5 - lamp) * 2.0) / 1.4142;
     c *= mix(1.08, 0.2, smoothstep(0.0, 1.0, edge));
     // Film grain; it also keeps bands out of the long gradients.
@@ -122,6 +144,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
     uTime: { value: 0 },
     uStir: { value: 0 },
     uPage: { value: 0 },
+    uPointer: { value: new Vector3(-9999, -9999, 0) },
     uBand: { value: 200 },
     uColour: { value: Array.from({ length: MAX_COLOURS }, () => new Vector3()) },
     uEdge: { value: new Array<number>(MAX_COLOURS).fill(1e6) },
@@ -158,6 +181,16 @@ export function createLiquid(canvas: HTMLCanvasElement) {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
 
+  const pointer = { x: -9999, y: -9999, push: 0 };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.push = 1;
+    if (uniforms.uPointer.value.x < -999) uniforms.uPointer.value.set(e.clientX * ratio, e.clientY * ratio, 0);
+  };
+  window.addEventListener("pointermove", onPointer, { passive: true });
+
   let lastY = -1;
   let odd = false;
   let rendered = false;
@@ -179,11 +212,18 @@ export function createLiquid(canvas: HTMLCanvasElement) {
       settleRipples();
       const flooding = liquid.flood.from !== liquid.flood.to;
       if (flooding) liquid.turbulence = Math.max(liquid.turbulence, 0.6);
-      const busy = dirty || moved !== 0 || flooding || liquid.ripples.length > 0;
+      const busy = dirty || moved !== 0 || flooding || liquid.ripples.length > 0 || pointer.push > 0.02;
       odd = !odd;
       if (!busy && odd) return; // A resting liquid needs only half the frames.
       lastY = scrollY;
       dirty = false;
+
+      // The liquid follows the pointer like something thick, and settles again.
+      const at = uniforms.uPointer.value;
+      at.x += (pointer.x * ratio - at.x) * 0.07;
+      at.y += (pointer.y * ratio - at.y) * 0.07;
+      at.z += (pointer.push - at.z) * 0.06;
+      pointer.push *= 0.985;
 
       const band = innerHeight * BAND;
       const list = scenes.layers();
@@ -214,6 +254,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
       rendered = true;
     },
     stop() {
+      window.removeEventListener("pointermove", onPointer);
       observer.disconnect();
       scenes.stop();
       geometry.dispose();

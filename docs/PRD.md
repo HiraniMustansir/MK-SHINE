@@ -38,7 +38,7 @@ The extra idea that belongs only to MK SHINE is **the wipe**: the site opens beh
 
 > **Changed after the first build, on request.** The first look felt childish. The site now follows a dark, lit-from-the-middle style with frosted glass, Galada headings and Inter text; the hero is one large pack that follows the pointer, with petals, lemons or drops around it. This replaces, below: the flat colour tokens, Archivo, the foam wipe, the outlined numerals, the pale scenes and the bucket. Copy, catalogue data, links, accessibility and speed targets still apply.
 >
-> **Changed again, on request.** The glass panels, pills, bubbles, outlined text and Galada headings are gone too: they looked machine-made. Headings are heavy, narrow capitals (Sofia Sans Extra Condensed) with Sofia Sans for text; lists are plain type and hairlines. About is a walk into a sunlit hall with a mopped floor, words passing over it. Contact is a steamed-up window at night with the six packs behind it, which the pointer wipes clear; it replaces the bucket and the separate footer.
+> **Changed again, on request.** The glass panels, pills, bubbles, outlined text and Galada headings are gone too: they looked machine-made. Headings are heavy, narrow capitals (Sofia Sans Extra Condensed) with Sofia Sans for text; lists are plain type and hairlines. About shows the Aqua soap afloat in its own colour beside the words. The liquid behind every scene has visible, moving folds. The customer list is short and small. Contact is a steamed-up window at night with the six packs behind it, which the pointer wipes clear; it replaces the bucket and the separate footer.
 
 ## Design direction: liquid colour on a clean surface
 

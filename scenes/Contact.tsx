@@ -25,7 +25,7 @@ export function Contact() {
     >
       <canvas className="steam" aria-hidden="true" />
       <div className="contact-words">
-        <h2 className="type-display">Business enquiries</h2>
+        <h2 className="type-display" data-rise>Business enquiries</h2>
         <p className="mt-5 max-w-[40ch] md:text-[1.1875rem]">
           Looking for a reliable cleaning-products supplier? Contact MK SHINE for product enquiries and business orders.
         </p>

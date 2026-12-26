@@ -25,7 +25,7 @@ export function Range() {
       style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-liquid-aqua)" } as React.CSSProperties}
     >
       <div className="gutter">
-        <h2 className="type-section">Our range at a glance</h2>
+        <h2 className="type-section" data-rise>Our range at a glance</h2>
         <div role="group" aria-label="Filter products" className="no-bar mt-8 flex max-w-full gap-7 overflow-x-auto md:mt-10 md:gap-9">
           {filters.map((f) => (
             <button

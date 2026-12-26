@@ -6,7 +6,7 @@ export type Tone = Liquid | "navy";
 export const toneHex: Record<Tone, string> = {
   navy: "#15408a",
   rose: "#b0174f",
-  lemon: "#a37c05",
+  lemon: "#8d6b04",
   "milk-rose": "#a84a7c",
   gel: "#a84f12",
   power: "#2546cf",

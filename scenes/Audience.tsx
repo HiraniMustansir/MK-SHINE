@@ -1,5 +1,3 @@
-import { products } from "@/content/products";
-
 const customers = [
   "Supermarkets and retail shops",
   "Wholesalers and distributors",
@@ -12,13 +10,13 @@ const customers = [
 
 export function Audience() {
   return (
-    <section id="audience" data-tone="navy" data-scene-tone="navy" className="scene pt-[16svh] pb-[34svh]"
+    <section id="audience" data-tone="navy" data-scene-tone="navy" className="audience scene gutter"
       style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-navy)" } as React.CSSProperties}
     >
-      <h2 className="type-section gutter">Who our products are for</h2>
-      <ul className="mt-10 md:mt-16">
-        {customers.map((c, i) => (
-          <li key={c} data-tone={products[i % products.length]!.liquid} className="wet-row gutter">{c}</li>
+      <h2 className="type-section" data-rise>Who our products are for</h2>
+      <ul>
+        {customers.map((c) => (
+          <li key={c} data-rise>{c}</li>
         ))}
       </ul>
     </section>
