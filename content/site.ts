@@ -11,6 +11,9 @@ export const site = {
   catalogue: "/catalogue.pdf",
 } as const;
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+/** The public address. Set NEXT_PUBLIC_SITE_URL to the real domain; Vercel's own address is the fallback. */
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 export const telHref = `tel:${site.phone}`;
 export const instagramHref = `https://www.instagram.com/${site.instagram}/`;
