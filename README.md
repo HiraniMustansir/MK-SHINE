@@ -20,7 +20,9 @@ npm run typecheck
 | Pack photos | `public/products/` |
 | Catalogue PDF | `public/catalogue.pdf` |
 | Pictures shown when a link is shared | `public/share/`, one per product, 1200 × 630 |
-| Colours and type | top of `app/globals.css` |
+| Floating petals, lemons, drops | `public/float/`, matched to products in `lib/floats.ts` |
+| Colours | top of `app/globals.css` and `toneHex` in `lib/liquid.ts`; keep both the same |
+| Fonts | `app/layout.tsx` (Galada for headings, Inter for text) |
 
 If the number ever leaves WhatsApp, set `whatsappEnabled` to `false` in `content/site.ts`.
 
@@ -28,7 +30,8 @@ If the number ever leaves WhatsApp, set `whatsappEnabled` to `false` in `content
 
 - `components/LiquidCanvas.tsx` and `lib/liquid-renderer.ts`: the one liquid behind every scene.
 - `lib/flood-stage.ts`: the six pinned products.
-- `lib/scene-motion.ts`: starts the shelf, About, customers and bucket motion.
+- `lib/scene-motion.ts`: starts the shelf, About, customers and closing line-up motion.
+- `lib/hero-motion.ts`: the hero pack that follows the pointer and the petals, lemons and drops around it.
 - `lib/panel-motion.ts`: the product panel.
 
 With reduced motion, no WebGL or no JavaScript, the page shows the same content without the movement.

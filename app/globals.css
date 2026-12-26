@@ -1,161 +1,144 @@
 @import "tailwindcss";
 
+/* Each colour is the lit middle of a scene; edges fall off to near-black.
+   Same values as toneHex in lib/liquid.ts. */
 @theme {
-  --color-navy: #0a1e4a;
-  --color-foam: #eef7fb;
-  --color-ring-red: #c8442b;
-  --color-liquid-rose: #d3145f;
-  --color-liquid-lemon: #f4e04d;
-  --color-liquid-milk-rose: #f5c6da;
-  --color-liquid-gel: #e3b21c;
-  --color-liquid-power: #1b2fb3;
-  --color-liquid-aqua: #35afdd;
+  --color-navy: #15408a;
+  --color-ink: #04101f;
+  --color-liquid-rose: #b0174f;
+  --color-liquid-lemon: #a37c05;
+  --color-liquid-milk-rose: #a84a7c;
+  --color-liquid-gel: #a84f12;
+  --color-liquid-power: #2546cf;
+  --color-liquid-aqua: #0b7f9e;
+  --color-soft: rgb(255 255 255 / 0.78);
 
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-script: var(--font-galada), "Brush Script MT", cursive;
 }
-
-/* The surface and text colour of whichever tone is in scope. */
 @theme inline {
   --color-tone: var(--tone);
-  --color-on-tone: var(--on-tone);
+  --color-accent: var(--accent);
 }
 
 /* Registered, so a change of tone can glide instead of switching. */
-@property --tone { syntax: "<color>"; inherits: true; initial-value: #eef7fb; }
-@property --on-tone { syntax: "<color>"; inherits: true; initial-value: #0a1e4a; }
-@property --hero-tone { syntax: "<color>"; inherits: true; initial-value: #d3145f; }
+@property --tone { syntax: "<color>"; inherits: true; initial-value: #15408a; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #c4e8ff; }
+@property --hero-tone { syntax: "<color>"; inherits: true; initial-value: #b0174f; }
+@property --base { syntax: "<color>"; inherits: true; initial-value: #b0174f; }
 
-/* Tones: every surface sets one of these and children read it. */
 @layer base {
-  :root, [data-tone="foam"] { --tone: var(--color-foam); --on-tone: var(--color-navy); }
-  [data-tone="navy"] { --tone: var(--color-navy); --on-tone: #fff; }
-  [data-tone="rose"] { --tone: var(--color-liquid-rose); --on-tone: #fff; }
-  [data-tone="lemon"] { --tone: var(--color-liquid-lemon); --on-tone: var(--color-navy); }
-  [data-tone="milk-rose"] { --tone: var(--color-liquid-milk-rose); --on-tone: var(--color-navy); }
-  [data-tone="gel"] { --tone: var(--color-liquid-gel); --on-tone: var(--color-navy); }
-  [data-tone="power"] { --tone: var(--color-liquid-power); --on-tone: #fff; }
-  [data-tone="aqua"] { --tone: var(--color-liquid-aqua); --on-tone: var(--color-navy); }
+  /* The accent is the scene's own colour, almost white; dark text goes on it. */
+  :root, [data-tone="navy"] { --tone: var(--color-navy); --accent: #c4e8ff; }
+  [data-tone="rose"] { --tone: var(--color-liquid-rose); --accent: #fbcfe8; }
+  [data-tone="lemon"] { --tone: var(--color-liquid-lemon); --accent: #fbf0a4; }
+  [data-tone="milk-rose"] { --tone: var(--color-liquid-milk-rose); --accent: #fcd9e8; }
+  [data-tone="gel"] { --tone: var(--color-liquid-gel); --accent: #fde2ab; }
+  [data-tone="power"] { --tone: var(--color-liquid-power); --accent: #cfdcff; }
+  [data-tone="aqua"] { --tone: var(--color-liquid-aqua); --accent: #bff0ff; }
 
-  /* Buttons. Ring red all but disappears on the liquids, so it is used on navy
-     and foam only; on a liquid the main button is white or navy instead. */
-  :root, [data-tone="foam"] { --main: var(--color-ring-red); --on-main: #fff; --second: var(--color-navy); --on-second: #fff; }
-  [data-tone="navy"] { --main: var(--color-ring-red); --on-main: #fff; --second: #fff; --on-second: var(--color-navy); }
-  [data-tone="rose"], [data-tone="power"] { --main: #fff; --on-main: var(--color-navy); --second: var(--color-navy); --on-second: #fff; }
-  [data-tone="lemon"], [data-tone="milk-rose"], [data-tone="gel"], [data-tone="aqua"] {
-    --main: var(--color-navy); --on-main: #fff; --second: #fff; --on-second: var(--color-navy);
-  }
-
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; background: var(--color-ink); }
   html:has(dialog[open]) { overflow: hidden; }
   body {
-    background: var(--color-foam);
-    color: var(--color-navy);
-    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-    font-weight: 450;
-    font-stretch: 100%;
-    line-height: 1.55;
+    color: #fff;
+    font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+    line-height: 1.6;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
-  :focus-visible { outline: 3px solid var(--on-tone); outline-offset: 4px; border-radius: 4px; }
-  ::selection { background: var(--color-navy); color: #fff; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  ::selection { background: #fff; color: var(--color-ink); }
   button { cursor: pointer; }
 }
 
-@utility surface {
-  background-color: var(--tone);
-  color: var(--on-tone);
-}
-
 @utility gutter {
-  padding-inline: max(1.25rem, env(safe-area-inset-left), min(5vw, 5rem));
+  padding-inline: max(1.25rem, env(safe-area-inset-left), min(4vw, 5rem));
 }
-
-/* Type roles */
 @utility type-display {
-  font-stretch: 125%;
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  font-size: clamp(3rem, 11vw, 11rem);
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 0.86;
 }
 @utility type-section {
-  font-stretch: 115%;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 0.95;
+  font-size: clamp(2.75rem, 6.4vw, 6.5rem);
   text-wrap: balance;
 }
 @utility type-label {
-  font-weight: 650;
-  font-size: 1rem;
-  line-height: 1.25;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.3;
 }
 
 @layer components {
+  /* Frosted glass, the one surface of the site. */
+  .glass {
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 8px 32px rgb(0 0 0 / 0.12);
+    backdrop-filter: blur(16px);
+  }
+  /* Opaque enough to read over anything that scrolls beneath it. */
+  .menu-sheet {
+    background: rgb(4 14 28 / 0.82);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 16px 40px rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(20px);
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.75rem;
     min-height: 52px;
-    padding: 0 1.5rem;
-    border-radius: 14px;
-    font-weight: 650;
-    font-size: 1rem;
+    padding: 0 1.75rem;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 0.9375rem;
     line-height: 1.2;
     white-space: nowrap;
-    text-align: center;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
   }
-  /* The carousel changes the hero's tone; its buttons wait for the liquid to arrive. */
-  .hero .btn { transition: background-color 400ms 350ms, color 400ms 350ms; }
-  .btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-
-  .btn-main { background: var(--main); color: var(--on-main); }
-  .btn-second { background: var(--second); color: var(--on-second); }
-
-  /* On hover the button fills from below with the other button's colour. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .btn-main::before, .btn-second::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: -45% -12% -10%;
-      border-radius: 50% 50% 0 0 / 32% 32% 0 0;
-      transform: translateY(105%);
-      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .btn-main::before { background: var(--second); }
-    .btn-second::before { background: var(--main); }
-    .btn-main, .btn-second { transition: color 180ms 60ms; }
-    .btn-main:hover { color: var(--on-second); transition: color 180ms 60ms; }
-    .btn-second:hover { color: var(--on-main); transition: color 180ms 60ms; }
-    .btn-main:hover::before, .btn-second:hover::before { transform: none; }
-    .hero .btn:not(:hover)::before { transition-delay: 350ms; }
+  .btn-main, .btn-dark { background: rgb(0 0 0 / 0.5); }
+  .btn-main { justify-content: space-between; gap: 1.25rem; padding: 0 0.4rem 0 1.6rem; }
+  .btn-main::after {
+    content: "+" / "";
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--color-ink);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .btn-second { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+  .btn-accent { background: var(--accent); color: var(--color-ink); }
+  @media (hover: hover) {
+    .btn-main:hover, .btn-dark:hover { background: rgb(0 0 0 / 0.72); }
+    .btn-second:hover { background: rgb(255 255 255 / 0.18); }
+    .btn-accent:hover { background: #fff; }
   }
 
-  .text-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 650;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
-  }
-  .text-link:hover { text-decoration-thickness: 4px; }
+  .pill { min-height: 44px; padding: 0 1.2rem; border-radius: 100px; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; color: rgb(255 255 255 / 0.85); }
+  .pill[aria-pressed="true"] { background: var(--accent); color: var(--color-ink); font-weight: 600; }
+  @media (hover: hover) { .pill:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / 0.2); color: #fff; } }
+  .round { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  @media (hover: hover) { .round:hover { background: rgb(255 255 255 / 0.2); } }
+
+  .text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.4); text-underline-offset: 6px; }
+  .text-link:hover { text-decoration-color: #fff; }
 
   .liquid-canvas { position: fixed; inset: 0 0 auto; z-index: -1; width: 100%; height: 100lvh; pointer-events: none; }
 
-  /* A scene stands on the liquid. Without the canvas, the same blend is a gradient:
-     both neighbours meet at the halfway colour, so there is never an edge. */
+  /* A scene stands on the liquid. Without the canvas, the same blend is a gradient under a
+     shade: both neighbours meet at the halfway colour, so there is never an edge. */
   .scene {
     --band: 26svh;
-    color: var(--on-tone);
-    background: linear-gradient(
+    --shade: linear-gradient(rgb(2 8 18 / 0.45), rgb(2 8 18 / 0.45));
+    background: var(--shade), linear-gradient(
       to bottom in oklab,
       color-mix(in oklab, var(--prev, var(--tone)), var(--tone)),
       var(--tone) var(--band),
@@ -164,7 +147,7 @@
     );
   }
   .scene[data-late], .scene-late {
-    background: linear-gradient(
+    background: var(--shade), linear-gradient(
       to bottom in oklab,
       var(--prev),
       var(--tone) calc(var(--band) * 2),
@@ -173,366 +156,314 @@
     );
   }
   .liquid .scene { background: none; }
-  .tone-text { color: var(--on-tone); }
 
-  /* A pack: the image never exceeds its own pixels, and always casts a contact shadow. */
+  /* A pack: the image never exceeds its own pixels. */
   .pack { position: relative; display: grid; justify-items: center; align-items: end; isolation: isolate; }
-  .pack img {
-    height: min(var(--pack-h, 400px), var(--pack-max));
-    width: auto;
-    max-width: none;
-  }
-  .pack-gloss {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    mask-size: 100% 100%;
-  }
-  .pack-gloss > span {
-    position: absolute;
-    inset: 0 30%;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05) 20%, rgb(255 255 255 / 0.26) 50%, rgb(255 255 255 / 0.05) 80%, transparent);
-    transform: translateX(calc(var(--turn, 24) * 9%));
-  }
+  .pack img { height: min(var(--pack-h, 400px), var(--pack-max)); width: auto; max-width: none; }
   .pack::after {
     content: "";
     position: absolute;
     z-index: -1;
-    left: -4%;
-    right: -4%;
-    bottom: -2.5%;
+    inset: auto -8% -3%;
     height: 9%;
-    background: radial-gradient(closest-side, rgb(5 14 38 / 0.55), rgb(5 14 38 / 0.22) 55%, transparent);
+    background: radial-gradient(closest-side, rgb(0 4 12 / 0.6), rgb(0 4 12 / 0.24) 55%, transparent);
   }
   .pack[data-shadow="off"]::after { display: none; }
 
-  .numeral {
-    font-stretch: 125%;
-    font-weight: 900;
-    font-style: italic;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--on-tone);
-    user-select: none;
-  }
+  /* Things afloat: petals, lemons, drops and bubbles. */
+  .floats { position: absolute; inset: 0; pointer-events: none; }
+  .float { position: absolute; max-width: none; height: auto; user-select: none; pointer-events: none; }
+  .bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .bubbles img { position: absolute; bottom: -40px; opacity: 0; }
 
-  /* Hero: pack height and floor follow the scene height, and the name hangs off
-     the top of the active pack, so nothing collides on short or narrow screens. */
+  /* Hero */
   .hero {
-    --h: max(100svh, 740px);
-    --active-h: min(var(--h) * 0.39, var(--h) * 1.3 - 740px);
-    --floor: calc(var(--h) * 0.35 - var(--active-h) * 0.5);
-    --step: 46vw;
+    --h: max(100svh, 640px);
+    --active-h: min(var(--h) * 0.375, 84vw);
+    --floor: calc(var(--h) * 0.34);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     height: var(--h);
+    padding-top: 4.75rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    background: radial-gradient(circle farthest-corner at center in oklab, var(--tone), color-mix(in oklab, var(--tone) 66%, #000) 50%, color-mix(in oklab, var(--tone) 27%, #000));
   }
-  .hero-name {
-    position: absolute;
-    inset-inline: 0;
-    display: grid;
-    justify-items: center;
-    pointer-events: none;
-    bottom: calc(var(--floor) + var(--active-h) - 0.15em);
-  }
-  @media (min-width: 48rem) {
-    .hero {
-      --h: max(100svh, 640px);
-      --active-h: min(var(--h) * 0.52, 37vw);
-      --floor: calc(var(--h) * 0.38 - var(--active-h) * 0.5);
-      --step: 22vw;
-    }
-    .hero-name {
-      bottom: calc(var(--floor) + var(--active-h) - 0.95em);
-      grid-template-columns: 1fr calc(var(--active-h) * 0.72) 1fr;
-    }
-  }
-
-  .hero-caption { position: absolute; inset-inline: 4rem; bottom: max(1.25rem, 3.5svh); z-index: 20; text-align: center; }
-
-  /* The old name slides out from behind the pack, the new one slides in. */
-  .hero-name > span, .hero-caption {
-    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms, visibility 0s;
-  }
-  .hero-name[data-on="false"] > span, .hero-caption[data-on="false"] {
-    opacity: 0;
-    visibility: hidden;
-    transition: transform 450ms cubic-bezier(0.64, 0, 0.78, 0), opacity 320ms, visibility 0s 450ms;
-  }
-  .hero-name[data-on="false"] > span:first-child { transform: translateX(-5vw); }
-  .hero-name[data-on="false"] > span:last-child { transform: translateX(5vw); }
-  .hero-caption[data-on="false"] { transform: translateY(1.5rem); }
-
-  /* Runs down the edge under the drops, clear of text and packs. */
-  .skip-range {
-    top: calc(29svh + 8.75rem);
-    right: 0.25rem;
-    width: 44px;
-    justify-content: center;
-    writing-mode: vertical-rl;
-    white-space: nowrap;
-    font-size: 0.9375rem;
-  }
-  @media (min-width: 48rem) { .skip-range { top: calc(50% + 9.5rem); right: 1.375rem; } }
-
-  .foam-film {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 15;
+  .hero-copy { z-index: 5; }
+  .hero-title { font-family: var(--font-script); font-size: min(11.6vw, 6.4svh); line-height: 0.98; }
+  .hero-title > span { display: block; }
+  .hero-actions { display: flex; gap: 0.75rem; }
+  .hero-badge { display: none; }
+  .hero-side { position: relative; z-index: 5; }
+  .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; }
+  .hero-arrows { display: none; }
+  .mini {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
-    height: calc(var(--floor) + var(--active-h) + 0.5rem);
-    touch-action: pan-y;
+    height: 100%;
+    padding: 0 0.5rem 0.9rem;
+    border-radius: 24px;
+    text-align: center;
+    --pack-h: 84px;
+  }
+  .mini .pack { margin-top: -2rem; margin-bottom: 0.6rem; filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.4)); }
+  .mini[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  @media (max-width: 63.99rem) {
+    .hero-actions { position: absolute; z-index: 6; inset: auto 0 calc(max(1rem, env(safe-area-inset-bottom)) + 10.75rem); justify-content: center; }
+    .hero-copy { text-align: center; }
+    .hero-copy > p { margin-inline: auto; }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .hero { padding-top: 7rem; --active-h: calc(var(--h) * 0.34); --floor: calc(var(--h) * 0.31); } }
+  @media (max-width: 47.99rem) and (max-height: 46rem) {
+    .hero { --active-h: calc(var(--h) * 0.34); --floor: calc(var(--h) * 0.375); }
+    .hero-copy > p { font-size: 0.875rem; line-height: 1.4; margin-top: 0.4rem; }
+    .hero-title { font-size: min(10.6vw, 5.8svh); }
+    .mini { --pack-h: 64px; padding-bottom: 0.7rem; }
+    .hero-actions { bottom: 10.4rem; }
+    .hero-actions .btn { min-height: 46px; }
+    .hero-actions .btn::after { width: 36px; height: 36px; }
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      --active-h: min(var(--h) * 0.6, 36vw);
+      --floor: calc(var(--h) * 0.47 - var(--active-h) * 0.5);
+      flex-direction: row;
+      padding-top: 8.5rem;
+      padding-bottom: 3.25rem;
+    }
+    .hero-copy { display: flex; flex-direction: column; }
+    .hero-title { font-size: min(9.2vw, 17svh); line-height: 0.84; }
+    .hero-title-end { position: absolute; right: max(1.25rem, min(4vw, 5rem)); bottom: 3.25rem; text-align: right; }
+    .hero-actions { margin-top: 2rem; }
+    .hero-badge { display: flex; align-items: center; gap: 1rem; margin-top: auto; }
+    .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 1.25rem; }
+    .hero-cards { display: flex; gap: 0.875rem; padding-top: 2.5rem; }
+    .hero-cards > li { width: min(8.25rem, 9vw); }
+    .hero-cards > li[hidden] { display: none; }
+    .hero-arrows { display: flex; gap: 0.75rem; }
+    .mini { --pack-h: 132px; padding-bottom: 1.1rem; border-radius: 28px; }
+    .mini .pack { margin-top: -3rem; margin-bottom: 0.9rem; }
   }
 
-  /* Arc places: --side is the signed distance from the active pack, --away its size. */
-  .arc { perspective: 1400px; touch-action: pan-y; user-select: none; }
-  .arc > li {
-    --side: 0;
-    --away: 0;
+  /* The pack hangs from its floor line, leaning a little; the pose comes from lib/hero-motion.ts. */
+  .arc { position: absolute; z-index: 1; left: 0; right: 0; bottom: var(--floor); height: 0; touch-action: pan-y; user-select: none; --pack-h: var(--active-h); }
+  .arc > li { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%) translateY(var(--bob, 0)); }
+  .arc > li[data-on="false"] { visibility: hidden; }
+  .arc .pack {
+    filter: blur(var(--blur, 0));
+    opacity: var(--seen, 1);
+    transform-origin: 50% 100%;
+    transform: perspective(1400px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc((var(--turn, 0) + var(--spin, 0)) * 1deg)) rotate(7deg);
+  }
+  .arc::before {
+    content: "";
     position: absolute;
     left: 50%;
-    bottom: 0;
-    --pack-h: var(--active-h);
-    transform-origin: 50% 100%;
-    transform: translateX(-50%) translateX(calc(var(--side) * var(--step))) translateY(calc(var(--away) * var(--active-h) * 0.042))
-      rotateY(calc(var(--turn) * 1deg)) scale(calc(1 - var(--away) * 0.17));
+    bottom: calc(var(--active-h) * 0.5);
+    width: calc(var(--active-h) * 1.5);
+    aspect-ratio: 1;
+    transform: translate(-50%, 50%);
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), transparent);
+    pointer-events: none;
   }
+
+  /* Placed around the pack and clear of the words. */
+  .n1 { top: 46%; left: 30%; width: 11vw; }
+  .n2 { top: 71%; left: 41%; width: 6.5vw; }
+  .n3 { top: max(41%, 24rem); left: 67%; width: 10vw; }
+  .n4 { top: 11%; left: 45%; width: 7.5vw; }
+  .n5 { top: 79%; left: 28%; width: 8vw; filter: blur(3px); }
+  .n6 { top: 66%; left: 59%; width: 7vw; }
+  .n7 { top: 20%; left: 36%; width: 5vw; opacity: 0.75; }
+  .n8 { top: 13%; left: 57%; width: 5vw; opacity: 0.7; }
+  .n9 { top: 84%; left: 55%; width: 5vw; opacity: 0.75; }
+  .f1 { top: 12%; left: 22%; width: 4vw; opacity: 0.5; }
+  .f2 { top: 44%; left: 90%; width: 8vw; opacity: 0.35; filter: blur(4px); }
+  .f3 { top: 61%; left: 78%; width: 5vw; opacity: 0.45; filter: blur(2px); }
+  .f4 { top: 66%; left: 3%; width: 7vw; opacity: 0.35; filter: blur(4px); }
+  @media (max-width: 63.99rem) {
+    .hero .float { max-width: 9rem; }
+    .n1 { top: 31%; left: -5%; width: 25vw; }
+    .n2 { top: 60%; left: 4%; width: 17vw; }
+    .n3 { top: 27%; left: 80%; width: 27vw; }
+    .n4, .n5, .f1, .f4 { display: none; }
+    .n6 { top: 54%; left: 79%; width: 20vw; }
+    .n7 { top: 26%; left: 20%; width: 11vw; }
+    .n8 { top: 44%; left: 74%; width: 10vw; }
+    .n9 { top: 51%; left: 10%; width: 9vw; }
+    .f2 { width: 18vw; left: 84%; }
+    .f3 { width: 14vw; }
+  }
+
+  .skip-range { top: calc(29svh + 9.25rem); right: 0.3rem; width: 44px; justify-content: center; writing-mode: vertical-rl; white-space: nowrap; font-size: 0.8125rem; }
+  @media (min-width: 48rem) { .skip-range { top: calc(50% + 9.25rem); right: 1rem; } }
+
+  /* A product and what floats around it; the same places in the panel. */
+  .a1 { top: 8%; left: 4%; width: 24%; z-index: 0; }
+  .a2 { bottom: 14%; left: 0; width: 19%; z-index: 2; }
+  .a3 { top: 20%; right: 0; width: 26%; z-index: 2; }
+  .a4 { bottom: 6%; right: 8%; width: 16%; z-index: 0; }
 
   .site-dialog {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    border: 0;
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none;
+    border: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; background: none; color: #fff;
   }
-
-  .site-dialog { background: none; }
   .site-dialog::backdrop { background: none; }
   /* The liquid behind the panel: a disc, soft at the rim, that covers any window when full. */
   .panel-fill {
-    position: fixed;
-    z-index: -1;
-    left: calc(50% - 95vmax);
-    top: calc(50% - 95vmax);
-    width: 190vmax;
-    height: 190vmax;
-    pointer-events: none;
-    background: radial-gradient(closest-side, var(--tone) 77%, transparent);
+    position: fixed; z-index: -1; left: calc(50% - 95vmax); top: calc(50% - 95vmax); width: 190vmax; height: 190vmax; pointer-events: none;
+    background: radial-gradient(closest-side in oklab, var(--tone), color-mix(in oklab, var(--tone) 70%, #000) 36%, color-mix(in oklab, var(--tone) 46%, #000) 64% 77%, rgb(0 0 0 / 0));
   }
 
-  /* Shelf: a pack lifts and leans, and its own liquid pools where it stood. */
-  .shelf-cell { position: relative; perspective: 1100px; }
-  .shelf-pack, .shelf-lean { display: block; transform-origin: 50% 100%; }
-  .puddle {
-    position: absolute;
-    left: 50%;
-    bottom: -0.95rem;
-    width: min(74%, calc(var(--pack-h) * 0.95));
-    height: 1.7rem;
-    border-radius: 47% 53% 44% 56% / 58% 46% 54% 42%;
-    background: radial-gradient(60% 40% at 34% 30%, rgb(255 255 255 / 0.5), transparent 70%), var(--tone);
-    transform: translateX(-50%) scale(0.2, 0.3);
-    opacity: 0;
-  }
-  a:focus-visible .puddle { transform: translateX(-50%); opacity: 1; }
-  @media (hover: hover) { a:hover .puddle { transform: translateX(-50%); opacity: 1; } }
+  /* Shelf: glass cards the packs stand out of. */
+  .shelf { --pack-h: min(40svh, 330px); }
+  .shelf-card { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 32px; outline-offset: 4px; }
+  .shelf-pack { display: block; margin-top: -5rem; perspective: 1100px; }
+  .shelf-lean { display: block; transform-origin: 50% 100%; filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.42)); }
+  .glow { position: absolute; inset: 0; border-radius: inherit; opacity: 0.55; background: radial-gradient(90% 75% at 50% 45%, var(--tone), transparent); }
+  @media (hover: hover) { .shelf-card:hover .glow { opacity: 1; } }
+  .shelf-card:focus-visible .glow { opacity: 1; }
 
-  /* Customers: a wet streak wipes across the row. */
+  /* Customers: the card's own colour washes across it. */
   .wet-row { position: relative; isolation: isolate; overflow: hidden; }
-  .wet-row::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0 -30% 0 0;
-    background: linear-gradient(to right, var(--tone) 77%, transparent);
-    transform: translateX(-101%);
-  }
-  .wet-row[data-wet="true"] { color: var(--on-tone); }
+  .wet-row::before { content: ""; position: absolute; z-index: -1; inset: 0 -30% 0 0; background: linear-gradient(to right, color-mix(in oklab, var(--tone) 82%, #000) 77%, transparent); transform: translateX(-101%); }
   .wet-row[data-wet="true"]::before { transform: none; }
-  @media (hover: hover) {
-    .wet-row:hover { color: var(--on-tone); }
-    .wet-row:hover::before { transform: none; }
-  }
+  @media (hover: hover) { .wet-row:hover::before { transform: none; } }
+  .wet-row img { width: 3.75rem; order: 2; margin-left: auto; }
+  @media (min-width: 48rem) { .wet-row img { position: absolute; top: 1rem; right: 1rem; width: 6.5rem; } }
 
-  /* Suds at the foot of the bucket; the same sheet rises to become the contact scene. */
-  .drop-foam { position: absolute; inset: auto 0 0; }
-  [data-rim] circle { transform-box: fill-box; transform-origin: center; }
-  .drop-stage { width: 100%; }
+  .line-up { position: relative; container-type: inline-size; width: min(100%, 68rem); height: min(62vw, 38rem); margin-top: 3.5rem; }
 
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
-
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
 }
 
-/* The rail needs JavaScript to know which liquid it sits on. */
+/* The rail needs JavaScript to know where it is. */
 @media (scripting: none) { .rail { display: none; } }
-
-/* Too short for the drops: only the way out stays. */
+/* Too short for the dots: only the way out stays. */
 @media (max-height: 36.99rem) {
   .rail nav { display: none; }
   .rail .skip-range { top: 6rem; }
 }
 
+/* One product: pack in the middle, name on the left, glass card on the right. */
+.floods { z-index: 10; }
+.flood-base { display: none; }
+.flood.scene { display: grid; align-content: center; gap: 1.25rem; min-height: 100svh; padding-block: 6rem; }
+.flood-visual { position: relative; display: grid; place-items: center; width: 100%; max-width: max(18rem, calc(var(--pack-h) * 1.3)); margin-inline: auto; --pack-h: 40svh; }
+.flood-copy { position: relative; z-index: 3; }
+.flood-name { font-size: min(13vw, 7.4svh); }
+.flood-card { position: relative; z-index: 3; display: grid; gap: 1.1rem; padding: 1.1rem; border-radius: 28px; }
+.flood-features { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.75rem; font-size: 0.875rem; line-height: 1.35; }
+.flood-features > li { display: flex; gap: 0.55rem; }
+@media (min-width: 64rem) {
+  .flood.scene { grid-template-columns: minmax(0, 1fr) minmax(0, 36vw) minmax(0, 1fr); align-items: center; gap: 2vw; padding-right: calc(min(4vw, 5rem) + 2.5rem); }
+  .flood-copy { order: -1; }
+  .flood-visual { --pack-h: min(68svh, 44vw); height: 80svh; }
+  .flood-name { font-size: min(7vw, 15svh); }
+  .flood-card { justify-self: end; width: min(100%, 21rem); gap: 1.25rem; padding: 1.75rem; }
+  .flood-features { grid-template-columns: 1fr; gap: 0.8rem; font-size: 1rem; }
+}
+
 /* The six products share one pinned screen (PINNED in lib/motion.ts). Everyone else, with
    reduced motion, a very short window or no JavaScript, gets six normal sections. */
-.floods { z-index: 10; }
-.flood-crest, .flood-base { display: none; }
-.flood-bubble { display: inline-block; flex: none; width: 0.5em; height: 0.5em; margin-top: 0.5em; border-radius: 50%; background: currentColor; }
-.arc { isolation: isolate; }
-
 @media (prefers-reduced-motion: no-preference) and (min-height: 37rem) and (scripting: enabled) {
   .floods { height: 550svh; } /* the screen itself plus 4.5 screens of scroll */
   .floods-stage { position: sticky; top: 0; height: 100svh; overflow: clip; pointer-events: none; }
-  .floods-stage[data-fixed="true"] { position: fixed; inset: 0 0 auto; }
-  .hero[data-handed="true"] .arc > li[data-on="true"] > a { opacity: 0; }
+  /* Reaches up over the hero (its --h), so the stage sticks from the top of the page and is
+     already in place while the pack travels to it. */
+  .floods-track { position: absolute; inset: calc(max(100svh, 640px) * -1) 0 0; pointer-events: none; }
+  .hero[data-handed="true"] .arc { opacity: 0; }
 
-  .flood.scene {
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    padding-top: 4.5rem;
-    padding-bottom: 5.5rem;
-    background: none;
-    grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
-    align-content: stretch;
-  }
+  .flood.scene { position: absolute; inset: 0; min-height: 0; padding-block: 4rem 5.75rem; background: none; }
+  /* Unseen but still in the tab order: focusing one brings it on. */
   .flood[data-on="false"] { opacity: 0; }
   .flood[data-on="true"] :is(a, button) { pointer-events: auto; }
   .flood [data-part] { will-change: transform, opacity; }
   .flood [data-part="pack"] { transform-origin: 50% 100%; }
-  .flood [data-part="rest"], .flood [data-part="line"], .flood [data-part="feature"] { transform-origin: 0 50%; }
-  .flood-visual { height: auto; min-height: 0; --pack-h: min(43svh, 105vw); }
-  .flood-copy { margin-top: 0.75rem; }
-  .flood-name { font-size: min(11.5vw, 5.4svh); }
 
   /* Without the canvas: the first colour climbs over the hero's as a soft-edged sheet. */
-  html:not(.liquid) .floods { background: var(--hero-tone); }
+  html:not(.liquid) .floods { background: linear-gradient(rgb(2 8 18 / 0.45), rgb(2 8 18 / 0.45)), var(--hero-tone); }
   .flood-base {
     display: block;
     position: absolute;
     inset: 0 0 auto;
     height: 260svh;
-    background: linear-gradient(to bottom in oklab, transparent, var(--base, var(--color-liquid-rose)) 52svh);
+    transition: --base 700ms;
+    background: linear-gradient(to bottom in oklab, transparent, color-mix(in oklab, var(--base) 60%, #000) 52svh);
   }
   .liquid .flood-base { display: none; }
-  /* A soft-edged body of the incoming liquid that passes in front of everything. */
-  .flood-crest {
-    display: block;
-    visibility: hidden;
-    position: absolute;
-    z-index: 5;
-    inset: 0 0 auto;
-    height: 182svh;
-    will-change: transform;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in srgb, var(--crest) 10%, transparent) 5.7%,
-      color-mix(in srgb, var(--crest) 50%, transparent) 14.3%,
-      color-mix(in srgb, var(--crest) 90%, transparent) 22.9%,
-      var(--crest) 28.6%,
-      var(--crest) 70%,
-      color-mix(in srgb, var(--crest) 90%, transparent) 76%,
-      color-mix(in srgb, var(--crest) 50%, transparent) 85%,
-      color-mix(in srgb, var(--crest) 10%, transparent) 94%,
-      transparent
-    );
-  }
 
-  .flood-crest > span {
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.75) 0 7%, rgb(255 255 255 / 0.12) 16% 58%, rgb(255 255 255 / 0.42) 70%);
-  }
-  .hero-pause { transition: opacity 200ms; }
-  .hero[data-handed="true"] :is(.hero-caption, .hero-pause:not(:focus-visible)) { opacity: 0; }
-
-  @media (max-width: 47.99rem) {
-    /* One line of copy and the features; the full text is one tap away. */
+  @media (max-width: 63.99rem) {
+    .flood.scene { grid-template-rows: minmax(0, 1fr) auto auto; align-content: stretch; gap: 0.75rem; }
+    .flood-visual { --pack-h: min(37svh, 92vw); }
+    /* Name and features; the full text is one tap away. */
     .flood-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .flood-features { grid-template-columns: 1fr 1fr; font-size: 0.9375rem; line-height: 1.35; column-gap: 0.75rem; row-gap: 0.35rem; margin-top: 0.6rem; }
-    .flood-variant { margin-top: 0.4rem; font-size: 1.125rem; }
-    .flood .btn { margin-top: 0.75rem; min-height: 46px; }
+    .flood-card { margin-bottom: 0.25rem; gap: 0.9rem; }
   }
-  @media (max-width: 47.99rem) and (max-height: 46rem) {
-    .flood.scene { padding-top: 3rem; grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); }
-    .flood-visual { --pack-h: 31svh; }
-    .flood-features { font-size: 0.875rem; }
+  @media (max-width: 63.99rem) and (max-height: 46rem) {
+    .flood.scene { padding-top: 3.25rem; }
+    .flood-visual { --pack-h: 27svh; max-width: 15rem; }
+    .skip-range { top: 0.25rem; right: 1.25rem; width: auto; writing-mode: horizontal-tb; }
+    .flood-features { font-size: 0.8125rem; }
   }
-  @media (min-width: 48rem) {
-    .floods { height: 700svh; }
-    .flood.scene { padding-block: 5.5rem 2rem; grid-template-rows: minmax(0, 1fr); align-items: center; }
-    .flood-visual { --pack-h: min(66svh, 48vw); }
-    .flood-copy { margin-top: 0; }
-    .flood-name { font-size: clamp(3rem, min(8.6vw, 15svh), 9rem); }
-  }
+  @media (min-width: 64rem) { .floods { height: 700svh; } .flood.scene { padding-block: 5rem 2rem; } }
 }
 
-/* The bucket: packs fall in, foam covers the screen, contact details appear on it. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 37rem) and (scripting: enabled) {
-  .drop-track { height: 220svh; }
-  .drop-stage { position: sticky; top: 0; height: 100svh; }
-  .drop-foam { inset: 0 0 auto; height: 130svh; transform: translateY(93svh); will-change: transform; }
-  .drop-foam::after { content: ""; position: absolute; inset: 79px 0 0; background: var(--color-foam); }
-  [data-drop-pack] { will-change: transform; }
-  .drop-contact { margin-top: -45svh; background: linear-gradient(rgb(238 247 251 / 0), var(--color-foam) 6rem); }
-  @media (min-width: 48rem) {
-    .drop-track { height: 280svh; }
-    .drop-contact { margin-top: -60svh; }
-  }
-}
-
-/* The header carries no bar of its own colour, only a soft veil of the liquid behind it. */
+/* No bar, only a soft shade so the menu reads over whatever scrolls beneath. */
 .site-header::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 0 -1.75rem;
+  inset: 0 0 -1.5rem;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--veil, var(--tone)) 45%, transparent);
+  background: linear-gradient(rgb(2 8 18 / 0.6), transparent);
   transition: opacity 300ms;
 }
-.site-header[data-at-top="true"]:not(:has(details[open]))::before { opacity: 0; }
+.site-header[data-at-top="true"]::before { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; transition: --hero-tone 1300ms cubic-bezier(0.45, 0, 0.55, 1); }
+  html { scroll-behavior: smooth; }
   html.lenis { scroll-behavior: auto; }
-  .hero, .tone-text { transition: --tone 1300ms cubic-bezier(0.45, 0, 0.55, 1), --on-tone 500ms cubic-bezier(0.45, 0, 0.55, 1) 350ms; }
-  .puddle { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms; }
-  .shelf-lean {
-    transform: rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg));
-    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  a:focus-visible .shelf-lean { transform: translateY(-14px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)); }
-  @media (hover: hover) {
-    a:hover .shelf-lean { transform: translateY(-14px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)); }
-  }
-  .wet-row { transition: color 250ms 120ms; }
-  .wet-row::before { transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+  html, .hero { transition: --hero-tone 1300ms cubic-bezier(0.45, 0, 0.55, 1), --tone 1300ms cubic-bezier(0.45, 0, 0.55, 1), --accent 900ms 200ms; }
+  .site-header { transition: transform 260ms cubic-bezier(0.25, 0.46, 0.45, 0.94), --accent 900ms 200ms; }
+  .hero { animation: arrive 1.2s ease-out both; }
+  .btn, .pill, .round { transition: background-color 250ms, color 250ms, transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (hover: hover) { .btn:hover, .round:hover { transform: translateY(-2px); } }
+  .btn:active, .round:active { transform: scale(0.97); }
 
-  /* Outlined text, filled down to --level. White is what stays; aqua is the wet edge. */
+  .mini { transition: background-color 300ms; }
+  .mini .pack { transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .glow { transition: opacity 400ms; }
+  .shelf-lean { transform: rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .shelf-card:focus-visible .shelf-lean { transform: translateY(-18px) rotate(-5deg) scale(1.05); }
+  @media (hover: hover) {
+    .mini:hover .pack { transform: translateY(-14px) rotate(-9deg) scale(1.12); }
+    .shelf-card:hover .shelf-lean { transform: translateY(-18px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)) rotate(-5deg) scale(1.05); }
+  }
+  .wet-row::before { transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .bubbles img { animation: rise linear infinite; }
+  .drift { animation: drift ease-in-out infinite; }
+
+  /* Outlined text, filled down to --level. White is what stays; the wet edge is tinted. */
   [data-motion="on"] .fill-text {
     color: transparent;
-    -webkit-text-stroke: 1px rgb(255 255 255 / 0.62);
-    background: linear-gradient(
-      to bottom in oklab,
-      #fff calc(var(--level, 0px) - 6rem),
-      var(--color-liquid-aqua) calc(var(--level, 0px) - 2rem),
-      rgb(53 175 221 / 0) var(--level, 0px)
-    );
+    -webkit-text-stroke: 0.028em rgb(255 255 255 / 0.5);
+    background: linear-gradient(to bottom in oklab, #fff calc(var(--level, 0px) - 6rem), var(--accent) calc(var(--level, 0px) - 2rem), rgb(255 255 255 / 0) var(--level, 0px));
     -webkit-background-clip: text;
     background-clip: text;
   }
-  .site-header { transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94), --on-tone 500ms cubic-bezier(0.45, 0, 0.55, 1) 350ms; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-name > span, .hero-caption, .btn, .rail svg, .site-header::before { transition: none !important; }
+@keyframes arrive { from { opacity: 0; } }
+@keyframes drift { 50% { transform: translate(14px, -22px) rotate(14deg); } }
+@keyframes rise {
+  0% { transform: none; opacity: 0; }
+  10%, 85% { opacity: 0.85; }
+  100% { transform: translate(30px, -112vh) rotate(200deg); opacity: 0; }
 }

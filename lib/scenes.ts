@@ -16,7 +16,7 @@ export function watchScenes(onChange?: () => void) {
   // Pinned, the six products are one scene whose colour changes; otherwise they are six.
   const query = matchMedia(PINNED);
   const find = () =>
-    [...document.querySelectorAll<HTMLElement>("main [data-scene-tone]")].filter(
+    [...document.querySelectorAll<HTMLElement>("[data-scene-tone]")].filter(
       (el) => el.dataset.when === undefined || (el.dataset.when === "pinned") === query.matches,
     );
   let els = find();
@@ -36,18 +36,13 @@ export function watchScenes(onChange?: () => void) {
   };
   measure();
   const observer = new ResizeObserver(update);
-  for (const el of document.querySelectorAll("main [data-scene-tone]")) observer.observe(el);
+  for (const el of document.querySelectorAll("[data-scene-tone]")) observer.observe(el);
   window.addEventListener("resize", update);
 
   const layers = (): Layer[] => {
     const y = window.scrollY;
     const h = innerHeight;
     return scenes.flatMap((s): Layer[] => {
-      if (s.el.classList.contains("drop-track") && liquid.foamAt !== null) {
-        // The foam rises in a stage that stays put while its track scrolls by.
-        const stage = Math.min(Math.max(y, s.top), s.bottom - h);
-        return [{ tone: "navy", top: s.top }, { tone: "foam", top: stage + h * liquid.foamAt }];
-      }
       if (s.el.dataset.when !== "pinned") return [{ tone: s.el.dataset.sceneTone as Tone, top: s.top }];
       // On the way in, the first colour climbs faster than the page, and is in place when it pins.
       const { from, to, edge } = liquid.flood;
@@ -68,7 +63,7 @@ export function watchScenes(onChange?: () => void) {
     toneAt(y: number): Tone {
       const page = y + window.scrollY;
       const list = layers();
-      return (list.findLast((s) => s.top <= page) ?? list[0])?.tone ?? "foam";
+      return (list.findLast((s) => s.top <= page) ?? list[0])?.tone ?? "navy";
     },
     /** The blended colour behind a point, as CSS, following the canvas. */
     colourAt(y: number): string {

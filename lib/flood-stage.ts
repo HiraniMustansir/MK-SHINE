@@ -1,11 +1,12 @@
 import { products } from "@/content/products";
 import { liquid } from "@/lib/liquid";
 import { gsap } from "@/lib/motion";
+import { HERO_TILT, pose } from "@/lib/pose";
 import { notifyMove } from "@/lib/scenes";
 import { scrollToY } from "@/lib/scroll";
 
 const COUNT = products.length;
-/** Where in a change the crest hides the whole pack, so packs can swap unseen. */
+/** Where in a change the pack is edge-on and blurred, so packs can swap unseen. */
 const SWAP = 0.49;
 /** A change starts this far before the next product's step, and lasts this long, in steps. */
 const LEAD = 0.3;
@@ -36,7 +37,7 @@ function spot(el: HTMLElement, root: HTMLElement): Spot {
 function collect(article: HTMLElement) {
   const all = (name: string) => [...article.querySelectorAll<HTMLElement>(`[data-part="${name}"]`)];
   const pack = all("pack")[0]!;
-  return { article, pack, numeral: all("numeral")[0]!, lines: all("line"), rest: all("rest"), features: all("feature") };
+  return { article, pack, floats: all("float"), card: all("card")[0]!, lines: all("line"), rest: all("rest"), features: all("feature") };
 }
 
 /**
@@ -45,7 +46,6 @@ function collect(article: HTMLElement) {
  */
 export function createFloodStage(section: HTMLElement) {
   const stage = section.querySelector<HTMLElement>(".floods-stage")!;
-  const crest = section.querySelector<HTMLElement>(".flood-crest")!;
   const base = section.querySelector<HTMLElement>(".flood-base")!;
   const hero = document.getElementById("top")!;
   const items = [...section.querySelectorAll<HTMLElement>("article")].map(collect);
@@ -53,7 +53,6 @@ export function createFloodStage(section: HTMLElement) {
   let start = 0;
   let unit = 1;
   let heroH = 1;
-  let step = 1;
   let vh = 1;
   let here: Spot[] = [];
   let there: Spot[] = [];
@@ -63,7 +62,6 @@ export function createFloodStage(section: HTMLElement) {
     start = section.getBoundingClientRect().top + scrollY;
     unit = Math.max(1, (section.offsetHeight - stage.offsetHeight) / COUNT);
     heroH = Math.max(1, start);
-    step = innerWidth * (innerWidth < 768 ? 0.46 : 0.22);
     here = items.map((it) => spot(it.pack, stage));
     const arc = hero.querySelector<HTMLElement>(".arc")!;
     there = [...arc.querySelectorAll<HTMLElement>(".pack")].map((p) => ({
@@ -111,17 +109,12 @@ export function createFloodStage(section: HTMLElement) {
     const shown = t < SWAP ? from : to;
     if (!jump) reveal = shown === 0 ? part(s, -0.25, 0.25) : part(s, shown - 0.02, shown + 0.48);
 
-    // The new liquid climbs through the old one, on the canvas behind and the crest in front.
+    // The new liquid climbs through the old one, on the canvas behind.
     const edge = 1.3 - 2.9 * t;
     liquid.flood.from = products[from]!.liquid;
     liquid.flood.to = products[to]!.liquid;
     liquid.flood.edge = edge;
     const moving = from !== to;
-    crest.style.visibility = moving ? "visible" : "hidden";
-    if (moving) {
-      crest.style.setProperty("--crest", `var(--color-liquid-${products[to]!.liquid})`);
-      crest.style.transform = `translate3d(0, ${((edge - 0.26) * vh).toFixed(1)}px, 0)`;
-    }
 
     const q = clamp(s + 1); // 0 at the top of the page, 1 once pinned
     base.style.setProperty("--base", `var(--color-liquid-${products[shown]!.liquid})`);
@@ -133,7 +126,6 @@ export function createFloodStage(section: HTMLElement) {
     const active = Number(hero.dataset.active ?? 0);
     const travel = inOut(q);
     const lead = q < 1 && !jump ? (q < 0.5 ? active : 0) : shown;
-    const side = Number(hero.querySelectorAll<HTMLElement>(".arc > li")[active]?.style.getPropertyValue("--side") || 0);
 
     items.forEach((it, i) => {
       const on = i === lead;
@@ -143,22 +135,37 @@ export function createFloodStage(section: HTMLElement) {
       const a = here[i]!;
       const b = there[i]!;
       let turn = 0;
-      if (q < 1 && active !== 0) turn = q < 0.5 ? part(q, 0.25, 0.5) * 90 : -90 + part(q, 0.5, 0.75) * 90;
-      if (moving) turn = t < SWAP ? out(part(t, 0.12, SWAP)) * 70 : -70 + out(part(t, SWAP, 0.95)) * 70;
+      if (q < 1 && active !== 0) turn = q < 0.5 ? part(q, 0.25, 0.5) * 90 : -90 + out(part(q, 0.5, 0.8)) * 90;
+      if (moving) turn = t < SWAP ? part(t, 0.08, SWAP) ** 2 * 90 : -90 + out(part(t, SWAP, 0.95)) * 90;
+      const blur = (Math.abs(turn) / 90) ** 2 * 12;
       const rock = Math.sin(time * 1.1) * travel;
       const bob = Math.sin(time * 1.7 + 1) * travel;
-      const lift = moving ? Math.sin(Math.PI * t) * -0.05 * vh : 0; // The crest picks it up.
-      const x = (b.x + side * step - a.x) * (1 - travel);
-      const y = (b.y - a.y) * (1 - travel) + bob * vh * 0.009 + lift;
-      const scale = 1 + (b.h / a.h - 1) * (1 - travel);
-      it.pack.style.setProperty("--turn", (turn + rock * 5).toFixed(2));
+      const lift = moving ? Math.sin(Math.PI * t) * -0.04 * vh : 0; // The liquid picks it up.
+      const held = 1 - travel; // How much of the hero's pose is left.
+      const x = (b.x - a.x) * held;
+      const y = (b.y - a.y) * held + pose.bob * held + bob * vh * 0.009 + lift;
+      const scale = 1 + (b.h / a.h - 1) * held;
+      it.pack.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "";
+      it.pack.style.opacity = gsap.utils.clamp(0, 1, (88 - Math.abs(turn)) / 30).toFixed(3); // Never seen edge-on.
       it.pack.style.transform =
         `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(1400px) ` +
-        `rotateY(${(turn + rock * 5).toFixed(2)}deg) rotate(${(rock * 1.4).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        `rotateX(${(pose.tip * held).toFixed(2)}deg) rotateY(${(turn + rock * 5 + pose.turn * held).toFixed(2)}deg) ` +
+        `rotate(${(rock * 1.4 + HERO_TILT * held).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 
       const r = q < 1 && i !== 0 ? 0 : reveal;
-      it.numeral.style.opacity = String(part(r, 0, 0.4));
-      it.numeral.style.transform = `translate3d(${((1 - out(r)) * 12).toFixed(2)}%, 0, 0)`;
+      // What floats around the pack bursts out from behind it, and is drawn in again.
+      const away = moving && t < SWAP ? part(t, 0.05, SWAP - 0.05) : 0;
+      it.floats.forEach((el, n) => {
+        const k = out(part(r, n * 0.05, 0.55 + n * 0.05)) * (1 - away * away);
+        const dx = a.x - (el.offsetLeft + el.offsetWidth / 2);
+        const dy = a.y - a.h / 2 - (el.offsetTop + el.offsetHeight / 2);
+        const drift = Math.sin(time * (0.7 + n * 0.13) + n * 2);
+        el.style.opacity = String(part(k, 0.1, 0.6));
+        el.style.transform = `translate3d(${(dx * (1 - k)).toFixed(1)}px, ${(dy * (1 - k) + drift * 12).toFixed(1)}px, 0) rotate(${(drift * 9 + (1 - k) * 90 + n * 40).toFixed(1)}deg) scale(${(0.15 + 0.85 * k).toFixed(3)})`;
+      });
+      const c = out(part(r, 0.1, 0.55));
+      it.card.style.opacity = String(c);
+      it.card.style.transform = `translate3d(0, ${((1 - c) * 60).toFixed(1)}px, 0)`;
       it.lines.forEach((line, n) => {
         const k = out(part(r, n * 0.09, n * 0.09 + 0.36));
         line.style.opacity = String(k);
@@ -170,13 +177,9 @@ export function createFloodStage(section: HTMLElement) {
         el.style.transform = `translate3d(${((k - 1) * 40).toFixed(1)}px, 0, 0)`;
       });
       it.features.forEach((el, n) => {
-        const raw = part(r, 0.38 + n * 0.11, 0.66 + n * 0.11);
-        const k = out(raw);
-        el.style.opacity = String(part(raw, 0, 0.4));
-        el.style.transform = `translate3d(${(Math.sin(raw * Math.PI * 2) * 12 * (1 - raw)).toFixed(1)}px, ${((1 - k) * 90).toFixed(1)}px, 0)`;
-        const bubble = el.firstElementChild as HTMLElement;
-        bubble.style.transform = `scale(${(1 + (1 - k) * 4).toFixed(2)})`;
-        bubble.style.opacity = String(0.3 + 0.7 * k);
+        const k = out(part(r, 0.3 + n * 0.09, 0.6 + n * 0.09));
+        el.style.opacity = String(k);
+        el.style.transform = `translate3d(${((1 - k) * 24).toFixed(1)}px, 0, 0)`;
       });
     });
 
@@ -194,8 +197,6 @@ export function createFloodStage(section: HTMLElement) {
 
   const tick = (time: number, delta: number) => {
     const y = scrollY;
-    // Fixed on the way in, so the travelling pack never trembles against native scrolling.
-    stage.dataset.fixed = String(y < start);
     if (y > start + unit * COUNT + vh * 1.2 && s >= COUNT && !jump && !dirty) return;
     dirty = false;
 
@@ -259,9 +260,8 @@ export function createFloodStage(section: HTMLElement) {
       window.removeEventListener("resize", measure);
       section.removeEventListener("focusin", onFocus);
       liquid.flood.from = liquid.flood.to = products[0]!.liquid;
-      delete stage.dataset.fixed;
       delete hero.dataset.handed;
-      for (const el of section.querySelectorAll<HTMLElement>("[data-part], .floods-stage, .flood-crest, .flood-base")) {
+      for (const el of section.querySelectorAll<HTMLElement>("[data-part], .floods-stage, .flood-base")) {
         el.removeAttribute("style");
       }
     },

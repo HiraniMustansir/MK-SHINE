@@ -1,109 +1,136 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FoamWipe } from "@/components/FoamWipe";
+import { useEffect, useRef, useState } from "react";
+import { Bubbles } from "@/components/Bubbles";
 import { PackStage } from "@/components/PackStage";
 import { products } from "@/content/products";
+import { site } from "@/content/site";
+import { floats } from "@/lib/floats";
+import type { startHero } from "@/lib/hero-motion";
 import { addRipple, toneHex } from "@/lib/liquid";
 import { gsap, motion, MOTION_OK, useGSAP } from "@/lib/motion";
 import { openPanel } from "@/lib/panel";
 
 const COUNT = products.length;
-const AUTOPLAY = 4;
-const wrapIndex = (n: number) => ((n % COUNT) + COUNT) % COUNT;
-/** Signed distance from the active pack, always the short way round. */
-const wrapSide = (n: number) => ((((n + 3) % COUNT) + COUNT) % COUNT) - 3;
+const AUTOPLAY = 5;
+const PAGE = 3;
+const wrap = (n: number) => ((n % COUNT) + COUNT) % COUNT;
 
-function place(side: number) {
-  const away = Math.abs(side);
-  return {
-    "--side": side,
-    "--away": away,
-    "--turn": Math.max(-24, Math.min(24, side * -14)),
-    zIndex: 10 - Math.round(away * 2),
-    // The pack that jumps from one end of the arc to the other does so unseen.
-    opacity: away > 2.6 ? Math.max(0, (3 - away) / 0.4) : 1,
-  };
+/** Where things float: layer, kind, class with place and size (app/globals.css). */
+const near = ["n1", "n2", "n3", "n4", "n5", "n6"];
+const behind = ["n7", "n8", "n9"];
+const far = ["f1", "f2", "f3", "f4"];
+
+function Floats({ names, depth, kind }: { names: string[]; depth: number; kind: "near" | "far" }) {
+  const set = floats[products[0]!.liquid][kind];
+  return (
+    <div className="floats" data-depth={depth} data-front={depth > 0} aria-hidden="true">
+      {names.map((n, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={n} src={set[i % set.length]} alt="" data-float={kind} className={`float ${n}`} draggable={false} />
+      ))}
+    </div>
+  );
 }
 
 export function Hero() {
+  /** The product asked for, and the one whose pack is on screen; they differ during a spin. */
   const [active, setActive] = useState(0);
+  const [pack, setPack] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [canPlay, setCanPlay] = useState(false);
   const root = useRef<HTMLElement>(null);
   const arc = useRef<HTMLUListElement>(null);
-  const pos = useRef({ value: 0, target: 0 });
-  const shown = useRef(0);
-  const dragged = useRef(false);
+  const wanted = useRef(0);
+  const swiped = useRef(false);
+  const stage = useRef<ReturnType<typeof startHero> | null>(null);
+  const spin = useRef({ turn: 0, blur: 0, leaving: false });
 
   const { contextSafe } = useGSAP({ scope: root });
 
-  const draw = useCallback(() => {
-    arc.current?.querySelectorAll("li").forEach((li, i) => {
-      const { zIndex, opacity, ...vars } = place(wrapSide(i - pos.current.value));
-      for (const [k, v] of Object.entries(vars)) li.style.setProperty(k, String(v));
-      li.style.zIndex = String(zIndex);
-      li.style.opacity = String(opacity);
-    });
+  useEffect(() => {
+    const query = matchMedia(MOTION_OK);
+    let gone = false;
+    const sync = async () => {
+      const { startHero } = await import("@/lib/hero-motion");
+      if (gone || !root.current) return;
+      if (query.matches) stage.current ??= startHero(root.current, products[0]!.liquid);
+      else {
+        stage.current?.stop();
+        stage.current = null;
+      }
+      setCanPlay(query.matches);
+      setPlaying(query.matches);
+    };
+    void sync();
+    query.addEventListener("change", sync);
+    return () => {
+      gone = true;
+      query.removeEventListener("change", sync);
+      stage.current?.stop();
+      stage.current = null;
+    };
   }, []);
 
-  /** Makes a product the active one and lets its colour spread from a point. */
-  const pour = contextSafe((index: number, from?: { x: number; y: number }) => {
-    if (index === shown.current) return;
-    shown.current = index;
+  const show = contextSafe((index: number, from?: { x: number; y: number }) => {
+    if (index === wanted.current) return;
+    const direction = wrap(index - wanted.current) <= COUNT / 2 ? 1 : -1;
+    wanted.current = index;
     setActive(index);
     const { liquid: tone } = products[index]!;
     document.documentElement.style.setProperty("--hero-tone", toneHex[tone]);
-    const ripple = addRipple(tone, from?.x ?? innerWidth / 2, (from?.y ?? innerHeight * 0.62) + scrollY);
-    if (matchMedia(MOTION_OK).matches) gsap.to(ripple, { progress: 1, ...motion.liquid });
-    else ripple.progress = 1;
-  });
-
-  const goTo = contextSafe((target: number, from?: { x: number; y: number }) => {
-    const p = pos.current;
-    const direction = Math.sign(target - p.value);
-    p.target = target;
-    pour(wrapIndex(target), from);
+    const ripple = addRipple(tone, from?.x ?? innerWidth / 2, (from?.y ?? innerHeight / 2) + scrollY);
     if (!matchMedia(MOTION_OK).matches) {
-      p.value = target;
-      draw();
+      ripple.progress = 1;
+      setPack(index);
       return;
     }
-    gsap.to(p, { value: target, ...motion.step, onUpdate: draw, overwrite: true });
-    const pack = arc.current?.children[wrapIndex(target)]?.querySelector(".pack");
-    if (pack && direction) {
-      gsap.fromTo(
-        pack,
-        { rotation: direction * -2.5 },
-        { rotation: 0, ...motion.settle, delay: motion.step.duration * 0.6, overwrite: true, transformOrigin: "50% 100%" },
-      );
-    }
+    gsap.to(ripple, { progress: 1, ...motion.liquid });
+    stage.current?.change(tone);
+
+    // The pack spins away, and the next one spins in. Asked again meanwhile, it only changes its mind.
+    const s = spin.current;
+    if (s.leaving) return;
+    const draw = () => {
+      arc.current?.style.setProperty("--spin", s.turn.toFixed(1));
+      arc.current?.style.setProperty("--blur", `${s.blur.toFixed(1)}px`);
+      // Gone just before it is edge-on, where a flat picture would show as a line.
+      arc.current?.style.setProperty("--seen", Math.min(1, (88 - Math.abs(s.turn)) / 30).toFixed(3));
+    };
+    s.leaving = true;
+    gsap.killTweensOf(s);
+    gsap.to(s, {
+      turn: direction * 90,
+      blur: 14,
+      duration: 0.45,
+      ease: "power2.in",
+      onUpdate: draw,
+      onComplete: () => {
+        s.leaving = false;
+        s.turn = direction * -90;
+        draw();
+        setPack(wanted.current);
+        gsap.to(s, { turn: 0, duration: 1.2, ease: "back.out(1.1)", onUpdate: draw });
+        gsap.to(s, { blur: 0, duration: 0.55, ease: "power2.out" });
+      },
+    });
   });
+  const step = (by: number) => show(wrap(wanted.current + by));
 
-  const step = (by: number) => goTo(pos.current.target + by);
-  const showProduct = (i: number, from?: { x: number; y: number }) =>
-    goTo(pos.current.target + wrapSide(i - pos.current.target), from);
-
-  // Autoplay: one step every four seconds, only while the hero is what people look at.
   const stepRef = useRef(step);
   useEffect(() => {
     stepRef.current = step;
   });
+  // Autoplay, only while the hero is what people look at.
   useEffect(() => {
     if (!playing) return;
-    let visible = true;
-    const observer = new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting), { threshold: 0.5 });
-    if (root.current) observer.observe(root.current);
     const timer = window.setInterval(() => {
-      if (visible && scrollY < 8 && !document.hidden && !document.querySelector("dialog[open]")) stepRef.current(1);
+      if (scrollY < 8 && !document.hidden && !document.querySelector("dialog[open]")) stepRef.current(1);
     }, AUTOPLAY * 1000);
-    return () => {
-      window.clearInterval(timer);
-      observer.disconnect();
-    };
+    return () => window.clearInterval(timer);
   }, [playing]);
 
-  // Arrow keys work as soon as the page opens, and whenever focus is in the carousel.
+  // Arrow keys work as soon as the page opens, and whenever focus is in the hero.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -115,9 +142,6 @@ export function Hero() {
       e.preventDefault();
       setPlaying(false);
       stepRef.current(e.key === "ArrowRight" ? 1 : -1);
-      if (arc.current?.contains(focus)) {
-        arc.current?.children[wrapIndex(pos.current.target)]?.querySelector("a")?.focus({ preventScroll: true });
-      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -125,53 +149,27 @@ export function Hero() {
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    dragged.current = false;
-    const p = pos.current;
-    const startX = e.clientX;
-    const origin = p.value;
-    const stepPx = innerWidth * (innerWidth < 768 ? 0.46 : 0.22);
-    let lastX = startX;
-    let lastT = e.timeStamp;
-    let speed = 0;
-
+    swiped.current = false;
+    const x = e.clientX;
     const move = (m: PointerEvent) => {
-      if (m.pointerId !== e.pointerId) return;
-      if (!dragged.current) {
-        if (Math.abs(m.clientX - startX) < 7) return;
-        dragged.current = true;
-        setPlaying(false);
-        gsap.killTweensOf(p);
-      }
-      speed = (m.clientX - lastX) / Math.max(1, m.timeStamp - lastT);
-      lastX = m.clientX;
-      lastT = m.timeStamp;
-      p.value = origin - (m.clientX - startX) / stepPx;
-      draw();
-      pour(wrapIndex(Math.round(p.value)), { x: m.clientX, y: m.clientY });
+      if (m.pointerId !== e.pointerId || swiped.current || Math.abs(m.clientX - x) < 45) return;
+      swiped.current = true;
+      setPlaying(false);
+      stepRef.current(m.clientX < x ? 1 : -1);
     };
     const end = (m: PointerEvent) => {
       if (m.pointerId !== e.pointerId) return;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
-      if (m.timeStamp - lastT > 80) speed = 0; // Held still before letting go: no throw.
-      if (dragged.current) goTo(Math.round(p.value - gsap.utils.clamp(-0.6, 0.6, speed * 0.5)));
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);
   };
 
-  const onPackClick = (e: React.MouseEvent<HTMLAnchorElement>, i: number) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (dragged.current) return;
-    setPlaying(false);
-    if (i === shown.current) openPanel(products[i]!.slug, e.currentTarget);
-    else showProduct(i, e.detail ? { x: e.clientX, y: e.clientY } : undefined);
-  };
-
   const tone = products[active]!.liquid;
+  const page = Math.floor(active / PAGE);
 
   return (
     <section
@@ -179,96 +177,127 @@ export function Hero() {
       id="top"
       data-tone={tone}
       data-scene-tone={tone}
-      data-active={active}
-      className="hero scene relative overflow-clip"
+      data-active={pack}
+      className="hero scene gutter relative overflow-clip"
       style={{ "--next": "var(--tone)" } as React.CSSProperties}
     >
-      <div className="gutter relative z-20 flex flex-col gap-x-10 gap-y-3 pt-20 md:flex-row md:items-start md:justify-between md:pt-24">
-        <h1 className="type-section shrink-0 max-md:text-[clamp(1.5rem,8.1vw,2.5rem)] md:max-lg:text-[4.4vw]">
-          Powerful Cleaning,
-          <br /> Lasting Freshness.
+      <Bubbles />
+      <Floats names={far} depth={-15} kind="far" />
+      <Floats names={behind} depth={-30} kind="near" />
+
+      <div className="hero-copy">
+        <h1 className="hero-title">
+          <span>
+            Powerful <br className="max-lg:hidden" />
+            Cleaning,{" "}
+          </span>
+          <span className="hero-title-end">
+            Lasting <br className="max-lg:hidden" />
+            Freshness.
+          </span>
         </h1>
-        <div className="md:max-w-[24rem] md:pt-1">
-          <p className="max-w-[34ch]">Cleaning products for homes, retail shops and commercial use.</p>
-          <div className="mt-4 flex gap-3">
-            <a href="#range" className="btn btn-main">See the range</a>
-            <a href="#contact" className="btn btn-second">Enquire</a>
-          </div>
+        <p className="max-w-[25rem] text-soft max-lg:mt-3 lg:mt-8 lg:text-[1.125rem]">
+          Cleaning products for homes, retail shops and commercial use.
+        </p>
+        <div className="hero-actions">
+          <a href="#range" className="btn btn-main">See the range</a>
+          <a href="#contact" className="btn btn-second">Enquire</a>
         </div>
+        <p className="hero-badge">
+          <span className="glass grid size-12 place-items-center rounded-xl" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+              <circle cx="12" cy="9.5" r="2.4" />
+            </svg>
+          </span>
+          <span>
+            <span className="block text-[0.8125rem] text-soft">Manufactured and marketed from</span>
+            <span className="block text-[0.9375rem] font-[600]">{site.area}</span>
+          </span>
+        </p>
       </div>
 
-      {/* Names part around the active pack so they stay readable. The packs below carry
-          the same names for screen readers. */}
-      <div aria-hidden="true">
-        {products.map((p, i) => {
-          const words = p.name.split(" ");
-          const last = words.pop()!;
-          const first = words.join(" ");
-          return (
-            <p
-              key={p.slug}
-              data-on={i === active}
-              style={{ "--fit": 7 / Math.max(7, first.length, last.length) } as React.CSSProperties}
-              className="hero-name type-display text-[calc(15.5vw*var(--fit))] uppercase md:text-[calc(5.9vw*var(--fit))]"
-            >
-              <span className="md:justify-self-end">{first} </span>
-              <span className="md:col-start-3 md:justify-self-start">{last}</span>
-            </p>
-          );
-        })}
+      <ul ref={arc} aria-label="Product on show" className="arc" onPointerDown={onPointerDown}>
         {products.map((p, i) => (
-          <p key={p.slug} data-on={i === active} className="hero-caption type-label">
-            {p.variant}, {new Intl.ListFormat("en-GB").format(p.sizes)}
-          </p>
-        ))}
-      </div>
-
-      <ul
-        ref={arc}
-        aria-label="The MK SHINE range"
-        className="arc absolute inset-x-0 bottom-(--floor)"
-        onPointerDown={onPointerDown}
-      >
-        {products.map((p, i) => (
-          <li key={p.slug} data-on={i === active} style={place(wrapSide(i)) as React.CSSProperties}>
+          <li key={p.slug} data-on={i === pack}>
             <a
               href={`/?product=${p.slug}`}
               data-product={p.slug}
               draggable={false}
               className="block"
-              onClick={(e) => onPackClick(e, i)}
-              onFocus={(e) => {
-                if (!e.currentTarget.matches(":focus-visible") || i === shown.current) return;
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                if (swiped.current) return;
                 setPlaying(false);
-                showProduct(i);
+                openPanel(p.slug, e.currentTarget);
               }}
             >
-              <PackStage product={p} eager={i === 0} gloss />
+              <PackStage product={p} eager={i === 0} shadow={false} />
             </a>
           </li>
         ))}
       </ul>
 
-      <FoamWipe
-        onGone={() => {
-          if (!matchMedia(MOTION_OK).matches) return;
-          setCanPlay(true);
-          setPlaying(true);
-        }}
-      />
+      <Floats names={near} depth={60} kind="near" />
 
-      {canPlay && (
-        <button
-          type="button"
-          onClick={() => setPlaying((v) => !v)}
-          className="hero-pause absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.5rem,calc(3.5svh-0.75rem))] z-20 grid size-12 place-items-center md:right-[min(4vw,4rem)]"
-          aria-label={playing ? "Pause the carousel" : "Play the carousel"}
-        >
-          <svg viewBox="0 0 24 24" className="h-6" fill="currentColor" aria-hidden="true">
-            {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4v16l13-8z" />}
-          </svg>
-        </button>
-      )}
+      <div className="hero-side">
+        <ul className="hero-cards" aria-label="The MK SHINE range">
+          {products.map((p, i) => (
+            <li key={p.slug} hidden={Math.floor(i / PAGE) !== page}>
+              <button
+                type="button"
+                data-pick={p.slug}
+                data-tone={p.liquid}
+                aria-pressed={i === active}
+                className="mini glass"
+                onClick={(e) => {
+                  setPlaying(false);
+                  show(i, e.detail ? { x: e.clientX, y: e.clientY } : undefined);
+                }}
+              >
+                <PackStage product={p} decorative shadow={false} />
+                <span className="block text-[0.8125rem] leading-tight font-[600]">{p.name}</span>
+                <span className="mt-0.5 block text-[0.75rem] leading-tight text-soft">{p.variant}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="hero-arrows">
+          {canPlay && (
+            <button
+              type="button"
+              onClick={() => setPlaying((v) => !v)}
+              className="round glass"
+              aria-label={playing ? "Pause the carousel" : "Play the carousel"}
+            >
+              <svg viewBox="0 0 24 24" className="h-4" fill="currentColor" aria-hidden="true">
+                {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M7 4v16l13-8z" />}
+              </svg>
+            </button>
+          )}
+          {([-1, 1] as const).map((by) => (
+            <button
+              key={by}
+              type="button"
+              className="round glass"
+              aria-label={by < 0 ? "Previous product" : "Next product"}
+              onClick={() => {
+                setPlaying(false);
+                step(by);
+              }}
+            >
+              <svg viewBox="0 0 24 24" className="h-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={by < 0 ? "M19 12H5m6-6-6 6 6 6" : "M5 12h14m-6-6 6 6-6 6"} />
+              </svg>
+            </button>
+          ))}
+        </div>
+        {/* Silent while it plays by itself. */}
+        <p role="status" className="sr-only">
+          {playing ? "" : `${products[active]!.name}, ${products[active]!.variant}`}
+        </p>
+      </div>
     </section>
   );
 }

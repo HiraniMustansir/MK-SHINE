@@ -36,6 +36,8 @@ The [reel](https://www.instagram.com/reel/DhYhMkBIdB0/) shows a protein-bar site
 
 The extra idea that belongs only to MK SHINE is **the wipe**: the site opens behind a film of soap foam, and the visitor wipes it clean.
 
+> **Changed after the first build, on request.** The first look felt childish. The site now follows a dark, lit-from-the-middle style with frosted glass, Galada headings and Inter text; the hero is one large pack that follows the pointer, with petals, lemons or drops around it. This replaces, below: the flat colour tokens, Archivo, the foam wipe, the outlined numerals, the pale scenes and the bucket. Copy, catalogue data, links, accessibility and speed targets still apply.
+
 ## Design direction: liquid colour on a clean surface
 
 MK SHINE’s strongest asset is the colour inside the bottles. The site itself stays navy and pale foam; all other colour comes from the active product’s liquid, which floods, ripples and drains as people scroll.

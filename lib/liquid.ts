@@ -1,16 +1,16 @@
 import type { Liquid } from "@/content/products";
 
-export type Tone = Liquid | "foam" | "navy";
+export type Tone = Liquid | "navy";
 
+/** The lit middle of each scene; it falls off to near-black at the edges. Same as in globals.css. */
 export const toneHex: Record<Tone, string> = {
-  navy: "#0a1e4a",
-  foam: "#eef7fb",
-  rose: "#d3145f",
-  lemon: "#f4e04d",
-  "milk-rose": "#f5c6da",
-  gel: "#e3b21c",
-  power: "#1b2fb3",
-  aqua: "#35afdd",
+  navy: "#15408a",
+  rose: "#b0174f",
+  lemon: "#a37c05",
+  "milk-rose": "#a84a7c",
+  gel: "#a84f12",
+  power: "#2546cf",
+  aqua: "#0b7f9e",
 };
 
 type Lab = [number, number, number];
@@ -65,8 +65,6 @@ export const liquid = {
    * between them, in window heights from the top.
    */
   flood: { from: "rose" as Tone, to: "rose" as Tone, edge: 1.3 },
-  /** Where the foam stands over the bucket, in window heights from the top; null when it does not move. */
-  foamAt: null as number | null,
   /** 0 is calm, 1 is stirred. Scenes push it up; the canvas lets it settle. */
   turbulence: 0,
 };

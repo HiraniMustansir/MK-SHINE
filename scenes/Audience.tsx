@@ -1,4 +1,5 @@
 import { products } from "@/content/products";
+import { floats } from "@/lib/floats";
 
 const customers = [
   "Supermarkets and retail shops",
@@ -12,29 +13,24 @@ const customers = [
 
 export function Audience() {
   return (
-    <section id="audience" data-tone="foam" data-scene-tone="foam" className="scene pt-[26svh] pb-[30svh]"
-      style={{ "--prev": "var(--color-navy)", "--next": "var(--color-navy)" } as React.CSSProperties}
+    <section id="audience" data-tone="navy" data-scene-tone="navy" className="scene gutter pt-[20svh] pb-[24svh]"
+      style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-liquid-rose)" } as React.CSSProperties}
     >
-      <h2 className="gutter text-[1.375rem] font-[650]">Who our products are for</h2>
-      <ul className="mt-6 border-t-2 border-navy">
-        {customers.map((c, i) => (
-          <li
-            key={c}
-            data-tone={products[i % products.length]!.liquid}
-            className="wet-row gutter flex items-center justify-between gap-6 border-b-2 border-navy py-5 md:py-6"
-          >
-            <span className="type-section text-[clamp(1.625rem,4.4vw,4.25rem)]">{c}</span>
-            <svg viewBox="0 0 24 32" className="h-8 shrink-0 md:h-12" aria-hidden="true">
-              <path
-                d="M12 2C12 2 2.5 13.5 2.5 20.5a9.5 9.5 0 0 0 19 0C21.5 13.5 12 2 12 2Z"
-                fill="var(--tone)"
-                stroke="var(--color-navy)"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <h2 className="type-section self-center pb-4 text-[clamp(2.5rem,4.2vw,4.25rem)] md:pr-6">Who our products are for</h2>
+        <ul className="contents">
+          {customers.map((c, i) => {
+            const tone = products[i % products.length]!.liquid;
+            return (
+              <li key={c} data-tone={tone} className="wet-row glass flex min-h-24 items-center gap-4 rounded-[28px] p-6 md:min-h-56 md:items-end">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={floats[tone].near[i % 3]} alt="" loading="lazy" aria-hidden="true" />
+                <span className="relative max-w-[16ch] text-[1.25rem] leading-[1.2] font-[600] tracking-[-0.01em] md:text-[1.5rem]">{c}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

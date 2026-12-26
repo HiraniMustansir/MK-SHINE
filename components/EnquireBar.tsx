@@ -24,10 +24,9 @@ export function EnquireBar() {
   if (!shown) return null;
   return (
     <div
-      data-tone="navy"
-      className="surface fixed inset-x-0 bottom-0 z-30 flex gap-3 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
+      className="menu-sheet fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex gap-2 rounded-full p-1.5 md:hidden"
     >
-      <a href={enquiryHref()} target="_blank" rel="noopener" className="btn btn-main flex-1">
+      <a href={enquiryHref()} target="_blank" rel="noopener" className="btn btn-accent flex-1">
         Enquire
       </a>
       {site.whatsappEnabled && (

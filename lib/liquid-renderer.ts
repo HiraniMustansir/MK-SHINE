@@ -99,7 +99,10 @@ const fragmentShader = /* glsl */ `
       c = blend(c, uColour[i], smoothstep(uEdge[i] - uBand, uEdge[i] + uBand, y));
     }
 
-    c.x += flow * 0.035 + gloss;
+    c.x += flow * 0.03 + gloss;
+    // Lit from the middle, nearly black at the corners.
+    float edge = length((px / uSize - 0.5) * 2.0) / 1.4142;
+    c *= mix(1.04, 0.26, smoothstep(0.0, 1.0, edge));
     // A little grain, or the long gradients show bands.
     gl_FragColor = vec4(toRgb(c) + (hash(px + fract(uTime)) - 0.5) / 160.0, 1.0);
   }
@@ -183,7 +186,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
       let first = list.findLastIndex((s) => s.top + band * 1.6 < scrollY);
       if (first < 0) first = 0;
       const { uColour, uEdge, uRipple, uRippleColour } = uniforms;
-      let tail = labs.foam;
+      let tail = labs.navy;
       for (let i = 0; i < MAX_COLOURS; i++) {
         const s = list[first + i];
         if (s) {

@@ -21,12 +21,12 @@ export function Range() {
   }, [filter]);
 
   return (
-    <section id="range" data-tone="foam" data-scene-tone="foam" className="scene scene-late pt-28 pb-[30svh] md:pt-40"
-      style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-navy)" } as React.CSSProperties}
+    <section id="range" data-tone="navy" data-scene-tone="navy" className="scene scene-late pt-28 pb-[24svh] md:pt-40"
+      style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-liquid-aqua)" } as React.CSSProperties}
     >
       <div className="gutter">
         <h2 className="type-section">Our range at a glance</h2>
-        <div role="group" aria-label="Filter products" className="mt-6 flex flex-wrap gap-x-7">
+        <div role="group" aria-label="Filter products" className="glass no-bar mt-8 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1.5">
           {filters.map((f) => (
             <button
               key={f}
@@ -36,7 +36,7 @@ export function Range() {
                 setFilter(f);
                 shelf.current?.scrollTo({ left: 0 });
               }}
-              className="type-label min-h-12 min-w-11 text-left shadow-[inset_0_0_0_transparent] hover:shadow-[inset_0_-2px_0_var(--color-navy)] aria-pressed:shadow-[inset_0_-5px_0_var(--color-navy)]"
+              className="pill"
             >
               {f}
             </button>
@@ -49,26 +49,23 @@ export function Range() {
 
       <ul
         ref={shelf}
-        className="no-bar mt-10 flex snap-x snap-mandatory overflow-x-auto [--pack-h:min(46svh,380px)] md:mt-14 md:grid md:grid-cols-2 md:gap-y-16 md:overflow-visible lg:grid-cols-3"
+        className="shelf gutter no-bar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pt-24 md:mt-10 md:grid md:grid-cols-2 md:gap-x-5 md:gap-y-28 md:overflow-visible lg:grid-cols-3"
       >
         {shown.map((p) => (
-          <li key={p.slug} className="w-[80%] shrink-0 snap-center md:w-auto">
-            <ProductLink slug={p.slug} className="group block -outline-offset-4">
-              {/* Each cell draws its piece of the shelf, so a row reads as one line. */}
-              <span className="shelf-cell grid h-[calc(var(--pack-h)+1rem)] items-end justify-items-center border-b-[6px] border-navy">
-                <span aria-hidden="true" data-tone={p.liquid} className="puddle" />
-                <span className="shelf-pack">
-                  <span className="shelf-lean">
-                    <PackStage product={p} decorative />
-                  </span>
+          <li key={p.slug} className="w-[78%] shrink-0 snap-center md:w-auto">
+            <ProductLink slug={p.slug} className="shelf-card glass group">
+              <span aria-hidden="true" data-tone={p.liquid} className="glow" />
+              <span className="shelf-pack">
+                <span className="shelf-lean">
+                  <PackStage product={p} decorative shadow={false} />
                 </span>
               </span>
-              <span className="block px-5 pt-5 text-center">
-                <span className="block text-[1.625rem] leading-tight font-[800] [font-stretch:115%] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                  {p.name}
+              <span className="relative flex items-end justify-between gap-4 p-6 pt-5">
+                <span>
+                  <span className="block text-[1.375rem] leading-tight font-[600] tracking-[-0.015em]">{p.name}</span>
+                  <span className="mt-1 block text-soft">{p.variant}</span>
                 </span>
-                <span className="mt-1 block">{p.variant}</span>
-                <span className="type-label mt-1 block">{p.sizes.join(", ")}</span>
+                <span className="shrink-0 text-[0.9375rem] text-soft">{p.sizes.join(", ")}</span>
               </span>
             </ProductLink>
           </li>

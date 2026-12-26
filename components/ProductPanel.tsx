@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PackStage } from "@/components/PackStage";
 import { findProduct, products, type Product, type Size } from "@/content/products";
+import { floats } from "@/lib/floats";
 import { toneHex } from "@/lib/liquid";
 import { MOTION_OK } from "@/lib/motion";
 import { closePanel, panelOpener, restoreFocus, swapPanel } from "@/lib/panel";
@@ -114,7 +115,7 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
       <div data-panel="fill" aria-hidden="true" className="panel-fill" />
       <div data-panel="bar" className="flex items-center justify-between gap-4">
         <p className="type-label">{product.category}</p>
-        <button type="button" onClick={closePanel} className="text-link px-2">
+        <button type="button" onClick={closePanel} className="btn btn-dark min-h-11">
           Close
         </button>
         <noscript>
@@ -123,12 +124,15 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
       </div>
 
       <div className="grid flex-1 items-center gap-x-[5vw] gap-y-8 py-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="relative grid justify-items-center [--pack-h:38svh] lg:[--pack-h:70svh]">
-          <span data-panel="numeral" aria-hidden="true" className="numeral absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[min(38svh,56vw)] lg:text-[min(46svh,24vw)]">
-            {product.no}
+        <div className="relative mx-auto grid w-full max-w-[calc(var(--pack-h)*1.25)] justify-items-center [--pack-h:max(15rem,38svh)] lg:[--pack-h:min(68svh,46vw)]">
+          <span data-panel="around" aria-hidden="true">
+            {["a1", "a2", "a3", "a4"].map((name, n) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={name} src={floats[product.liquid].near[n % 3]} alt="" className={`float drift ${name}`} />
+            ))}
           </span>
           <div data-panel="pack" className="relative">
-            <PackStage product={product} size={size} eager />
+            <PackStage product={product} size={size} eager shadow={false} />
           </div>
           <p data-panel="note" className="type-label mt-5" aria-live="polite">
             {shown.size} pack shown
@@ -136,13 +140,13 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
         </div>
 
         <div data-panel="copy" className="max-w-[44rem]">
-          <h2 id="panel-title" className="type-display text-[clamp(2.75rem,6vw,5.75rem)] uppercase">
+          <h2 id="panel-title" className="type-display text-[clamp(3rem,6vw,6rem)]">
             {product.name}
           </h2>
-          <p className="mt-3 text-[1.375rem] leading-tight font-[650]">{product.variant}</p>
-          <p className="mt-5 max-w-[62ch]">{product.description}</p>
+          <p className="mt-3 text-[1.25rem] leading-tight font-[600]">{product.variant}</p>
+          <p className="mt-4 max-w-[62ch] text-soft">{product.description}</p>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div className="glass mt-6 grid gap-6 rounded-[28px] p-6 sm:grid-cols-2">
             <div>
               <h3 className="type-label">Key features</h3>
               <ul className="mt-2 list-disc pl-5">
@@ -166,7 +170,7 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
                   type="button"
                   aria-pressed={s === size}
                   onClick={() => setPicked({ slug: product.slug, size: s })}
-                  className="min-h-[52px] min-w-20 rounded-[14px] px-5 font-[650] shadow-[inset_0_0_0_2px_var(--on-tone)] aria-pressed:bg-on-tone aria-pressed:text-tone"
+                  className="pill glass min-w-20"
                 >
                   {s}
                 </button>
@@ -175,8 +179,8 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
           </fieldset>
 
           {/* Stays in reach while the details scroll on a phone. */}
-          <div className="sticky bottom-0 z-10 mt-2 bg-tone py-4 lg:static">
-            <a href={enquiryHref(product)} className="btn btn-main w-full sm:w-auto" target="_blank" rel="noopener">
+          <div className="sticky bottom-0 z-10 mt-2 py-4 lg:static">
+            <a href={enquiryHref(product)} className="btn btn-accent w-full sm:w-auto" target="_blank" rel="noopener">
               Enquire about this product
             </a>
           </div>
@@ -184,10 +188,10 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
       </div>
 
       <nav data-panel="nav" aria-label="More products" className="flex justify-between gap-6">
-        <button type="button" className="text-link text-left" onClick={() => swapPanel(previous.slug)}>
+        <button type="button" className="btn btn-dark min-h-11" onClick={() => swapPanel(previous.slug)}>
           <span className="sr-only">{`${previous.name}, ${previous.variant}: `}</span>Previous
         </button>
-        <button type="button" className="text-link text-right" onClick={() => swapPanel(next.slug)}>
+        <button type="button" className="btn btn-dark min-h-11" onClick={() => swapPanel(next.slug)}>
           <span className="sr-only">{`${next.name}, ${next.variant}: `}</span>Next
         </button>
       </nav>

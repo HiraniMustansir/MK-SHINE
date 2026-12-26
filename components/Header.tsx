@@ -23,7 +23,6 @@ export function Header() {
     const read = () => {
       const y = window.scrollY;
       setTone(scenes.toneAt(36));
-      root.current?.style.setProperty("--veil", scenes.colourAt(36));
       setAtTop(y < 24);
       if (Math.abs(y - last) > 6) {
         setHidden(y > last && y > 120 && !menu.current?.open);
@@ -54,20 +53,20 @@ export function Header() {
       data-tone={tone}
       data-at-top={atTop}
       onFocus={() => setHidden(false)}
-      className={`site-header tone-text fixed inset-x-0 top-0 z-40 ${hidden ? "-translate-y-full" : ""}`}
+      className={`site-header fixed inset-x-0 top-0 z-40 ${hidden ? "-translate-y-full" : ""}`}
     >
-      <div className="gutter flex h-16 items-center justify-between gap-4 md:grid md:h-[72px] md:grid-cols-[1fr_auto_1fr]">
+      <div className="gutter flex h-16 items-center justify-between gap-4 md:grid md:h-24 md:grid-cols-[1fr_auto_1fr]">
         <a href="#top" className="flex min-h-11 items-center justify-self-start" aria-label="MK SHINE, back to top">
-          <Logo small className="h-[58px] w-auto md:h-[66px]" />
+          <Logo small className="h-[54px] w-auto md:h-[68px]" />
         </a>
-        <nav aria-label="Main" className="hidden gap-8 md:flex">
+        <nav aria-label="Main" className="glass hidden gap-1 rounded-full p-1.5 md:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="type-label flex min-h-11 items-center underline-offset-[6px] hover:underline">
+            <a key={l.href} href={l.href} className="pill flex items-center">
               {l.label}
             </a>
           ))}
         </nav>
-        <a href="#contact" className="btn btn-main hidden justify-self-end md:inline-flex">
+        <a href="#contact" className="btn btn-dark hidden justify-self-end md:inline-flex">
           Enquire
         </a>
         <details
@@ -79,10 +78,10 @@ export function Header() {
             menu.current?.querySelector("summary")?.focus();
           }}
         >
-          <summary className="type-label flex min-h-11 cursor-pointer items-center px-2">Menu</summary>
-          <nav aria-label="Main" data-tone="navy" className="surface gutter absolute inset-x-0 top-full grid pt-2 pb-6">
+          <summary className="glass flex min-h-11 cursor-pointer items-center rounded-full px-5 text-[0.9375rem] font-[600]">Menu</summary>
+          <nav aria-label="Main" className="menu-sheet absolute inset-x-3 top-full grid rounded-[28px] p-3">
             {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={closeMenu} className="type-section py-3">
+              <a key={l.href} href={l.href} onClick={closeMenu} className="type-section px-4 py-3 text-[2.25rem]">
                 {l.label}
               </a>
             ))}

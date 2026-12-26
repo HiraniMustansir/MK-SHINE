@@ -45,7 +45,7 @@ export function openMotion(dialog: HTMLElement, source: HTMLElement | null) {
     { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.7, ease: "expo.out", clearProps: "transform" },
   );
   gsap.fromTo(
-    ["bar", "nav", "numeral", "note"].map((name) => q(dialog, name)),
+    ["bar", "nav", "around", "note"].map((name) => q(dialog, name)),
     { opacity: 0 },
     { opacity: 1, duration: 0.35, delay: 0.3, clearProps: "opacity" },
   );
@@ -57,8 +57,8 @@ export function openMotion(dialog: HTMLElement, source: HTMLElement | null) {
 }
 
 export function closeMotion(dialog: HTMLElement, done: () => void) {
-  dialog.style.backgroundColor = "";
-  gsap.to(["copy", "bar", "nav", "numeral", "note"].map((name) => q(dialog, name)), { opacity: 0, duration: 0.12 });
+  dialog.style.background = "";
+  gsap.to(["copy", "bar", "nav", "around", "note"].map((name) => q(dialog, name)), { opacity: 0, duration: 0.12 });
   gsap.to(q(dialog, "pack"), { y: 90, opacity: 0, duration: 0.2, ease: "power2.in" });
   gsap.to(q(dialog, "fill"), { opacity: 0, duration: 0.22, ease: "power1.in", onComplete: done });
 }
@@ -67,14 +67,14 @@ export function closeMotion(dialog: HTMLElement, done: () => void) {
 export function resetMotion(dialog: HTMLElement) {
   const parts = dialog.querySelectorAll("[data-panel], [data-panel] *");
   gsap.killTweensOf(parts);
-  dialog.style.backgroundColor = "";
+  dialog.style.background = "";
   gsap.set(dialog.querySelectorAll("[data-panel], [data-panel='copy'] > *"), { clearProps: "transform,opacity" });
 }
 
 /** Previous and next: the pack turns in from the side it comes from. */
 export function swapMotion(dialog: HTMLElement, direction: number, before: string) {
   // The new liquid spreads over the old one, soft at its edge.
-  dialog.style.backgroundColor = before;
+  dialog.style.background = `radial-gradient(circle, ${before}, color-mix(in oklab, ${before} 66%, #000) 50%, color-mix(in oklab, ${before} 30%, #000))`;
   gsap.fromTo(
     q(dialog, "fill"),
     { x: direction * innerWidth * 0.5, scale: 0.02, opacity: 1 },
