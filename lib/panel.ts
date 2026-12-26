@@ -10,6 +10,9 @@ export function openPanel(slug: string, from: HTMLElement) {
   window.history.pushState(null, "", `?product=${slug}`);
 }
 
+/** What was clicked to open the panel. */
+export const panelOpener = () => opener;
+
 /** Moving through the range replaces the entry, so one Back still closes the panel. */
 export function swapPanel(slug: string) {
   window.history.replaceState(null, "", `?product=${slug}`);

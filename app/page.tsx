@@ -3,6 +3,7 @@ import { EnquireBar } from "@/components/EnquireBar";
 import { Header } from "@/components/Header";
 import { LiquidCanvas } from "@/components/LiquidCanvas";
 import { ProductPanel } from "@/components/ProductPanel";
+import { SceneMotion } from "@/components/SceneMotion";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { findProduct } from "@/content/products";
 import { About } from "@/scenes/About";
@@ -32,6 +33,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
       </a>
       <LiquidCanvas />
       <SmoothScroll />
+      <SceneMotion />
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />

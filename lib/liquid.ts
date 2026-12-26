@@ -65,6 +65,8 @@ export const liquid = {
    * between them, in window heights from the top.
    */
   flood: { from: "rose" as Tone, to: "rose" as Tone, edge: 1.3 },
+  /** Where the foam stands over the bucket, in window heights from the top; null when it does not move. */
+  foamAt: null as number | null,
   /** 0 is calm, 1 is stirred. Scenes push it up; the canvas lets it settle. */
   turbulence: 0,
 };

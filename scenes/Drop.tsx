@@ -24,12 +24,14 @@ const rimFoam = [
 export function Drop() {
   return (
     <section id="drop" data-tone="navy">
+      {/* With motion this is a tall track and the stage inside it stays put (lib/drop-stage.ts). */}
       <div
         data-scene-tone="navy"
-        className="scene relative flex min-h-[min(100svh,1000px)] items-end justify-center overflow-clip pt-28 pb-10 md:pb-14"
+        className="drop-track scene"
         style={{ "--prev": "var(--color-foam)" } as React.CSSProperties}
       >
-        <div className="relative w-[min(80vw,38rem,58svh)] [container-type:inline-size]" aria-hidden="true">
+        <div className="drop-stage relative flex min-h-[min(100svh,1000px)] items-end justify-center overflow-clip pt-28 pb-10 md:pb-14">
+        <div data-bucket className="relative w-[min(80vw,38rem,58svh)] origin-bottom [container-type:inline-size]" aria-hidden="true">
           <div className="pt-[42cqw]" />
           <div className="relative">
             <svg viewBox="0 0 600 460" className="block w-full overflow-visible">
@@ -44,12 +46,16 @@ export function Drop() {
                   {
                     left: `${r.left}%`,
                     bottom: `${r.bottom}cqw`,
-                    transform: `translateX(-50%) rotate(${r.turn}deg)`,
+                    transform: "translateX(-50%)",
                     "--pack-h": `${r.height}cqw`,
                   } as React.CSSProperties
                 }
               >
-                <PackStage product={products[r.product]!} decorative shadow={false} />
+                <div data-drop-pack>
+                  <div style={{ transform: `rotate(${r.turn}deg)` }}>
+                    <PackStage product={products[r.product]!} decorative shadow={false} />
+                  </div>
+                </div>
               </div>
             ))}
             <svg viewBox="0 0 600 460" className="absolute inset-0 block w-full overflow-visible">
@@ -60,7 +66,7 @@ export function Drop() {
               <path d="M226 341Q300 352 374 341" fill="none" stroke="#c8442b" strokeWidth="34" strokeLinecap="round" />
               <circle cx="44" cy="126" r="15" fill="#c8442b" />
               <circle cx="556" cy="126" r="15" fill="#c8442b" />
-              <g fill="#eef7fb" stroke="#0a1e4a" strokeOpacity="0.14" strokeWidth="2">
+              <g data-rim fill="#eef7fb" stroke="#0a1e4a" strokeOpacity="0.14" strokeWidth="2">
                 {rimFoam.map(([x, y, r]) => (
                   <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
                 ))}
@@ -70,7 +76,8 @@ export function Drop() {
         </div>
 
         {/* Suds the bucket stands in; the contact section is the same foam. */}
-        <svg className="absolute inset-x-0 bottom-0 h-20 w-full" aria-hidden="true">
+        <div className="drop-foam" aria-hidden="true">
+          <svg className="block h-20 w-full">
           <defs>
             <pattern id="suds" width="420" height="80" patternUnits="userSpaceOnUse">
               <g fill="#eef7fb">
@@ -84,10 +91,12 @@ export function Drop() {
             </pattern>
           </defs>
           <rect width="100%" height="80" fill="url(#suds)" />
-        </svg>
+          </svg>
+        </div>
+        </div>
       </div>
 
-      <div id="contact" data-tone="foam" className="surface gutter scroll-mt-0 pt-24 pb-24 md:pt-28 md:pb-32">
+      <div id="contact" data-tone="foam" className="drop-contact surface gutter relative scroll-mt-0 pt-24 pb-24 md:pt-28 md:pb-32">
         <div className="grid gap-x-[6vw] gap-y-6 lg:grid-cols-2 lg:items-end">
           <h2 className="type-section">Business enquiries</h2>
           <p className="max-w-[46ch]">

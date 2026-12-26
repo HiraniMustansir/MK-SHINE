@@ -43,6 +43,11 @@ export function watchScenes(onChange?: () => void) {
     const y = window.scrollY;
     const h = innerHeight;
     return scenes.flatMap((s): Layer[] => {
+      if (s.el.classList.contains("drop-track") && liquid.foamAt !== null) {
+        // The foam rises in a stage that stays put while its track scrolls by.
+        const stage = Math.min(Math.max(y, s.top), s.bottom - h);
+        return [{ tone: "navy", top: s.top }, { tone: "foam", top: stage + h * liquid.foamAt }];
+      }
       if (s.el.dataset.when !== "pinned") return [{ tone: s.el.dataset.sceneTone as Tone, top: s.top }];
       // On the way in, the first colour climbs faster than the page, and is in place when it pins.
       const { from, to, edge } = liquid.flood;

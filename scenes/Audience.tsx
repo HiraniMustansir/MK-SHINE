@@ -12,7 +12,7 @@ const customers = [
 
 export function Audience() {
   return (
-    <section data-tone="foam" data-scene-tone="foam" className="scene pt-[26svh] pb-[30svh]"
+    <section id="audience" data-tone="foam" data-scene-tone="foam" className="scene pt-[26svh] pb-[30svh]"
       style={{ "--prev": "var(--color-navy)", "--next": "var(--color-navy)" } as React.CSSProperties}
     >
       <h2 className="gutter text-[1.375rem] font-[650]">Who our products are for</h2>
@@ -21,7 +21,7 @@ export function Audience() {
           <li
             key={c}
             data-tone={products[i % products.length]!.liquid}
-            className="gutter flex items-center justify-between gap-6 border-b-2 border-navy py-5 md:py-6"
+            className="wet-row gutter flex items-center justify-between gap-6 border-b-2 border-navy py-5 md:py-6"
           >
             <span className="type-section text-[clamp(1.625rem,4.4vw,4.25rem)]">{c}</span>
             <svg viewBox="0 0 24 32" className="h-8 shrink-0 md:h-12" aria-hidden="true">

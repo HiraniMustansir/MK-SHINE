@@ -1,35 +1,65 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PackStage } from "@/components/PackStage";
 import { findProduct, products, type Product, type Size } from "@/content/products";
-import { closePanel, restoreFocus, swapPanel } from "@/lib/panel";
+import { toneHex } from "@/lib/liquid";
+import { MOTION_OK } from "@/lib/motion";
+import { closePanel, panelOpener, restoreFocus, swapPanel } from "@/lib/panel";
 import { enquiryHref } from "@/lib/whatsapp";
 
 export function ProductPanel() {
   const product = findProduct(useSearchParams().get("product"));
+  // The product stays on screen until its closing motion is over.
+  const [shown, setShown] = useState(product);
+  if (product && product !== shown) setShown(product);
   // Fixed at first render: afterwards only showModal() and close() may touch `open`,
   // because removing the attribute alone leaves the page behind inert.
   const [openInHtml] = useState(product !== undefined);
   const ref = useRef<HTMLDialogElement>(null);
-  const lastSlug = useRef<string | null>(null);
+  const last = useRef<Product | null>(null);
+  const motion = useRef<typeof import("@/lib/panel-motion") | null>(null);
 
   useEffect(() => {
+    void import("@/lib/panel-motion").then((m) => (motion.current = m));
+    const dialog = ref.current;
+    return () => {
+      if (dialog) motion.current?.resetMotion(dialog);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    const move = matchMedia(MOTION_OK).matches ? motion.current : null;
+    const before = last.current;
     if (product) {
-      lastSlug.current = product.slug;
+      last.current = product;
+      motion.current?.resetMotion(dialog); // Also calls off a closing that was under way.
       if (!dialog.matches(":modal")) {
         // A shared link arrives with the dialog already open in the HTML; make it modal.
+        const arrived = dialog.open;
         dialog.removeAttribute("open");
         dialog.showModal();
+        dialog.scrollTop = 0;
+        if (!arrived) move?.openMotion(dialog, move.sourceImage(panelOpener()));
+      } else if (before && before !== product) {
+        dialog.scrollTop = 0;
+        const steps = products.indexOf(product) - products.indexOf(before);
+        const forward = steps === 1 || steps === 1 - products.length;
+        move?.swapMotion(dialog, forward ? 1 : -1, toneHex[before.liquid]);
       }
-      dialog.scrollTop = 0;
-    } else if (lastSlug.current) {
-      if (dialog.open) dialog.close();
-      restoreFocus(lastSlug.current);
-      lastSlug.current = null;
+    } else if (before) {
+      const done = () => {
+        last.current = null;
+        if (dialog.open) dialog.close();
+        setShown(undefined);
+        motion.current?.resetMotion(dialog);
+        restoreFocus(before.slug);
+      };
+      if (move && dialog.matches(":modal")) move.closeMotion(dialog, done);
+      else done();
     }
   }, [product]);
 
@@ -41,8 +71,8 @@ export function ProductPanel() {
       suppressHydrationWarning
       data-lenis-prevent
       aria-labelledby="panel-title"
-      data-tone={product?.liquid}
-      className="site-dialog surface z-50"
+      data-tone={shown?.liquid}
+      className="site-dialog z-50 text-on-tone"
       onCancel={(e) => {
         e.preventDefault();
         closePanel();
@@ -52,21 +82,37 @@ export function ProductPanel() {
         if (product && !ref.current?.open) closePanel();
       }}
     >
-      {product && <PanelBody key={product.slug} product={product} />}
+      {shown && (
+        <PanelBody
+          product={shown}
+          onNewPhoto={() => {
+            if (ref.current && matchMedia(MOTION_OK).matches) motion.current?.sizeMotion(ref.current);
+          }}
+        />
+      )}
     </dialog>
   );
 }
 
-function PanelBody({ product }: { product: Product }) {
-  const [size, setSize] = useState<Size>(product.packs[0].size);
+function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () => void }) {
+  // Not remounted between products, so Previous and Next keep the keyboard focus.
+  const [picked, setPicked] = useState<{ slug: string; size: Size } | null>(null);
+  const size = picked?.slug === product.slug ? picked.size : product.packs[0].size;
   const shown = product.packs.find((p) => p.size === size) ?? product.packs[0];
+  const photo = useRef({ slug: product.slug, src: shown.src });
+  useLayoutEffect(() => {
+    const before = photo.current;
+    photo.current = { slug: product.slug, src: shown.src };
+    if (before.slug === product.slug && before.src !== shown.src) onNewPhoto();
+  });
   const index = products.indexOf(product);
   const previous = products[(index + products.length - 1) % products.length]!;
   const next = products[(index + 1) % products.length]!;
 
   return (
     <div className="gutter mx-auto flex min-h-full max-w-[1600px] flex-col pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-      <div className="flex items-center justify-between gap-4">
+      <div data-panel="fill" aria-hidden="true" className="panel-fill" />
+      <div data-panel="bar" className="flex items-center justify-between gap-4">
         <p className="type-label">{product.category}</p>
         <button type="button" onClick={closePanel} className="text-link px-2">
           Close
@@ -78,16 +124,18 @@ function PanelBody({ product }: { product: Product }) {
 
       <div className="grid flex-1 items-center gap-x-[5vw] gap-y-8 py-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="relative grid justify-items-center [--pack-h:38svh] lg:[--pack-h:70svh]">
-          <span aria-hidden="true" className="numeral absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[min(38svh,56vw)] opacity-60 lg:text-[min(46svh,24vw)]">
+          <span data-panel="numeral" aria-hidden="true" className="numeral absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[min(38svh,56vw)] lg:text-[min(46svh,24vw)]">
             {product.no}
           </span>
-          <PackStage product={product} size={size} eager className="relative" />
-          <p className="type-label mt-5" aria-live="polite">
+          <div data-panel="pack" className="relative">
+            <PackStage product={product} size={size} eager />
+          </div>
+          <p data-panel="note" className="type-label mt-5" aria-live="polite">
             {shown.size} pack shown
           </p>
         </div>
 
-        <div className="max-w-[44rem]">
+        <div data-panel="copy" className="max-w-[44rem]">
           <h2 id="panel-title" className="type-display text-[clamp(2.75rem,6vw,5.75rem)] uppercase">
             {product.name}
           </h2>
@@ -117,7 +165,7 @@ function PanelBody({ product }: { product: Product }) {
                   key={s}
                   type="button"
                   aria-pressed={s === size}
-                  onClick={() => setSize(s)}
+                  onClick={() => setPicked({ slug: product.slug, size: s })}
                   className="min-h-[52px] min-w-20 rounded-[14px] px-5 font-[650] shadow-[inset_0_0_0_2px_var(--on-tone)] aria-pressed:bg-on-tone aria-pressed:text-tone"
                 >
                   {s}
@@ -135,7 +183,7 @@ function PanelBody({ product }: { product: Product }) {
         </div>
       </div>
 
-      <nav aria-label="More products" className="flex justify-between gap-6">
+      <nav data-panel="nav" aria-label="More products" className="flex justify-between gap-6">
         <button type="button" className="text-link text-left" onClick={() => swapPanel(previous.slug)}>
           <span className="sr-only">{`${previous.name}, ${previous.variant}: `}</span>Previous
         </button>

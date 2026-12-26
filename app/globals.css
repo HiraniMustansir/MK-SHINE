@@ -106,12 +106,36 @@
     line-height: 1.2;
     white-space: nowrap;
     text-align: center;
-    transition: background-color 400ms 350ms, color 400ms 350ms;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
   }
+  /* The carousel changes the hero's tone; its buttons wait for the liquid to arrive. */
+  .hero .btn { transition: background-color 400ms 350ms, color 400ms 350ms; }
   .btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
   .btn-main { background: var(--main); color: var(--on-main); }
   .btn-second { background: var(--second); color: var(--on-second); }
+
+  /* On hover the button fills from below with the other button's colour. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn-main::before, .btn-second::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -45% -12% -10%;
+      border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+      transform: translateY(105%);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-main::before { background: var(--second); }
+    .btn-second::before { background: var(--main); }
+    .btn-main, .btn-second { transition: color 180ms 60ms; }
+    .btn-main:hover { color: var(--on-second); transition: color 180ms 60ms; }
+    .btn-second:hover { color: var(--on-main); transition: color 180ms 60ms; }
+    .btn-main:hover::before, .btn-second:hover::before { transform: none; }
+    .hero .btn:not(:hover)::before { transition-delay: 350ms; }
+  }
 
   .text-link {
     display: inline-flex;
@@ -288,6 +312,59 @@
     overscroll-behavior: contain;
   }
 
+  .site-dialog { background: none; }
+  .site-dialog::backdrop { background: none; }
+  /* The liquid behind the panel: a disc, soft at the rim, that covers any window when full. */
+  .panel-fill {
+    position: fixed;
+    z-index: -1;
+    left: calc(50% - 95vmax);
+    top: calc(50% - 95vmax);
+    width: 190vmax;
+    height: 190vmax;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--tone) 77%, transparent);
+  }
+
+  /* Shelf: a pack lifts and leans, and its own liquid pools where it stood. */
+  .shelf-cell { position: relative; perspective: 1100px; }
+  .shelf-pack, .shelf-lean { display: block; transform-origin: 50% 100%; }
+  .puddle {
+    position: absolute;
+    left: 50%;
+    bottom: -0.95rem;
+    width: min(74%, calc(var(--pack-h) * 0.95));
+    height: 1.7rem;
+    border-radius: 47% 53% 44% 56% / 58% 46% 54% 42%;
+    background: radial-gradient(60% 40% at 34% 30%, rgb(255 255 255 / 0.5), transparent 70%), var(--tone);
+    transform: translateX(-50%) scale(0.2, 0.3);
+    opacity: 0;
+  }
+  a:focus-visible .puddle { transform: translateX(-50%); opacity: 1; }
+  @media (hover: hover) { a:hover .puddle { transform: translateX(-50%); opacity: 1; } }
+
+  /* Customers: a wet streak wipes across the row. */
+  .wet-row { position: relative; isolation: isolate; overflow: hidden; }
+  .wet-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 -30% 0 0;
+    background: linear-gradient(to right, var(--tone) 77%, transparent);
+    transform: translateX(-101%);
+  }
+  .wet-row[data-wet="true"] { color: var(--on-tone); }
+  .wet-row[data-wet="true"]::before { transform: none; }
+  @media (hover: hover) {
+    .wet-row:hover { color: var(--on-tone); }
+    .wet-row:hover::before { transform: none; }
+  }
+
+  /* Suds at the foot of the bucket; the same sheet rises to become the contact scene. */
+  .drop-foam { position: absolute; inset: auto 0 0; }
+  [data-rim] circle { transform-box: fill-box; transform-origin: center; }
+  .drop-stage { width: 100%; }
+
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
 
@@ -399,6 +476,20 @@
   }
 }
 
+/* The bucket: packs fall in, foam covers the screen, contact details appear on it. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 37rem) and (scripting: enabled) {
+  .drop-track { height: 220svh; }
+  .drop-stage { position: sticky; top: 0; height: 100svh; }
+  .drop-foam { inset: 0 0 auto; height: 130svh; transform: translateY(93svh); will-change: transform; }
+  .drop-foam::after { content: ""; position: absolute; inset: 79px 0 0; background: var(--color-foam); }
+  [data-drop-pack] { will-change: transform; }
+  .drop-contact { margin-top: -45svh; background: linear-gradient(rgb(238 247 251 / 0), var(--color-foam) 6rem); }
+  @media (min-width: 48rem) {
+    .drop-track { height: 280svh; }
+    .drop-contact { margin-top: -60svh; }
+  }
+}
+
 /* The header carries no bar of its own colour, only a soft veil of the liquid behind it. */
 .site-header::before {
   content: "";
@@ -415,6 +506,31 @@
   html { scroll-behavior: smooth; transition: --hero-tone 1300ms cubic-bezier(0.45, 0, 0.55, 1); }
   html.lenis { scroll-behavior: auto; }
   .hero, .tone-text { transition: --tone 1300ms cubic-bezier(0.45, 0, 0.55, 1), --on-tone 500ms cubic-bezier(0.45, 0, 0.55, 1) 350ms; }
+  .puddle { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms; }
+  .shelf-lean {
+    transform: rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg));
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a:focus-visible .shelf-lean { transform: translateY(-14px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)); }
+  @media (hover: hover) {
+    a:hover .shelf-lean { transform: translateY(-14px) rotateX(calc(var(--tip, 0) * 1deg)) rotateY(calc(var(--turn, 0) * 1deg)); }
+  }
+  .wet-row { transition: color 250ms 120ms; }
+  .wet-row::before { transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Outlined text, filled down to --level. White is what stays; aqua is the wet edge. */
+  [data-motion="on"] .fill-text {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.62);
+    background: linear-gradient(
+      to bottom in oklab,
+      #fff calc(var(--level, 0px) - 6rem),
+      var(--color-liquid-aqua) calc(var(--level, 0px) - 2rem),
+      rgb(53 175 221 / 0) var(--level, 0px)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
   .site-header { transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94), --on-tone 500ms cubic-bezier(0.45, 0, 0.55, 1) 350ms; }
 }
 @media (prefers-reduced-motion: reduce) {
