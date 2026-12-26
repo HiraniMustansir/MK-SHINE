@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { siteUrl } from "@/content/site";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -16,7 +17,7 @@ export const viewport: Viewport = { viewportFit: "cover", themeColor: "#0a1e4a" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={archivo.variable} data-scroll-behavior="smooth">
+    <html lang="en-IN" className={archivo.variable}>
       <body>{children}</body>
     </html>
   );

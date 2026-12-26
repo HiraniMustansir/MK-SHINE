@@ -12,7 +12,9 @@ const customers = [
 
 export function Audience() {
   return (
-    <section data-tone="foam" data-scene-tone="foam" className="surface py-24 md:py-32">
+    <section data-tone="foam" data-scene-tone="foam" className="scene pt-[26svh] pb-[30svh]"
+      style={{ "--prev": "var(--color-navy)", "--next": "var(--color-navy)" } as React.CSSProperties}
+    >
       <h2 className="gutter text-[1.375rem] font-[650]">Who our products are for</h2>
       <ul className="mt-6 border-t-2 border-navy">
         {customers.map((c, i) => (

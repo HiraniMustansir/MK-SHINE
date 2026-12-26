@@ -5,10 +5,9 @@ export const site = {
   phoneDisplay: "72760 97194",
   phone: "+917276097194",
   whatsapp: "917276097194",
-  /** Set to false if the number turns out not to be on WhatsApp. */
+  /** Confirmed by the owner. Set to false if the number ever leaves WhatsApp. */
   whatsappEnabled: true,
-  /** Spelled this way in the catalogue; the owner still has to confirm it. */
-  instagram: "mkshine.offical",
+  instagram: "mkshine.official",
   catalogue: "/catalogue.pdf",
 } as const;
 

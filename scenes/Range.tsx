@@ -13,7 +13,9 @@ export function Range() {
   const shown = products.filter((p) => filter === "All" || p.category === filter);
 
   return (
-    <section id="range" data-tone="foam" data-scene-tone="foam" className="surface scroll-mt-0 pt-24 pb-20 md:pt-32 md:pb-28">
+    <section id="range" data-tone="foam" data-scene-tone="foam" className="scene pt-28 pb-[30svh] md:pt-40"
+      style={{ "--prev": "var(--color-liquid-aqua)", "--next": "var(--color-navy)" } as React.CSSProperties}
+    >
       <div className="gutter">
         <h2 className="type-section">Our range at a glance</h2>
         <div role="group" aria-label="Filter products" className="mt-6 flex flex-wrap gap-x-7">

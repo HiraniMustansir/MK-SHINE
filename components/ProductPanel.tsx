@@ -39,6 +39,7 @@ export function ProductPanel() {
       // Server-rendered open, so a shared link also works without JavaScript.
       open={openInHtml || undefined}
       suppressHydrationWarning
+      data-lenis-prevent
       aria-labelledby="panel-title"
       data-tone={product?.liquid}
       className="site-dialog surface z-50"

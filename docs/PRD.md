@@ -149,7 +149,7 @@ Draw the bucket as an original SVG in navy and white with a red handle. It must 
 
 - Heading: “Business enquiries”
 - Text: “Looking for a reliable cleaning-products supplier? Contact MK SHINE for product enquiries and business orders.”
-- Actions: “Call 72760 97194”, “Message on WhatsApp”, “Instagram @mkshine.offical”
+- Actions: “Call 72760 97194”, “Message on WhatsApp”, “Instagram @mkshine.official”
 
 The WhatsApp message is pre-filled: “Hi MK SHINE, I would like to know more about \[product\].” Without a chosen product it says “your cleaning products”.
 
@@ -403,9 +403,9 @@ Give Claude Code one phase at a time: “Read `docs/PRD.md`. Build phase 1 only,
 
 Phase 1 can start now. These need answers before launch.
 
-- [ ] Is the Instagram handle really `mkshine.offical`, without the second “i”? The catalogue spells it that way.
-- [ ] Is 7276097194 on WhatsApp? If not, set `whatsappEnabled` to false.
-- [ ] Can he send the original logo as SVG, PDF or a large transparent PNG? The version in the catalogue is cropped at the bottom.
+- [x] The Instagram handle is `mkshine.official`. The owner confirmed the catalogue spelling was a typing mistake; the PDF is corrected.
+- [x] 7276097194 is on WhatsApp. Confirmed by the owner.
+- [x] Original logo received (1024 px JPG). It is in `reference/logo-original.jpg`; the site uses transparent cut-outs of it.
 - [ ] Is the 5 L “Dish Wash Liquid” still sold? It appears in one photo with an older logo but not in the catalogue, so it is left out.
 - [ ] Can he photograph the 1 L Milky Floor Cleaner Rose and 1 L Liquid Soap, and reshoot both 5 L packs? Plain white background, daylight, camera level with the label.
 - [ ] What is the exact business name? Labels say “MK Shine”, “MK’s Shine” and “MK Shines”.

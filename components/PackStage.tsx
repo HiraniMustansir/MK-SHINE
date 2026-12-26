@@ -10,6 +10,8 @@ type Props = {
   /** Purely visual repeat of a pack that is already named nearby. */
   decorative?: boolean;
   shadow?: boolean;
+  /** A highlight that slides across the pack as it turns (reads `--turn`). */
+  gloss?: boolean;
   className?: string;
 };
 
@@ -17,7 +19,7 @@ type Props = {
  * One pack, standing on its contact shadow. Set `--pack-h` on a parent for its height.
  * Callers name a product and size, never a file, so a 3D model can replace the cutout later.
  */
-export function PackStage({ product, size, eager, decorative, shadow = true, className = "" }: Props) {
+export function PackStage({ product, size, eager, decorative, shadow = true, gloss, className = "" }: Props) {
   const pack = product.packs.find((p) => p.size === size) ?? product.packs[0];
   return (
     <span
@@ -35,6 +37,11 @@ export function PackStage({ product, size, eager, decorative, shadow = true, cla
         draggable={false}
         unoptimized
       />
+      {gloss && (
+        <span aria-hidden="true" className="pack-gloss" style={{ maskImage: `url(${pack.src})` }}>
+          <span />
+        </span>
+      )}
     </span>
   );
 }

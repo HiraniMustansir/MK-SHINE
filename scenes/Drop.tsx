@@ -23,8 +23,12 @@ const rimFoam = [
 
 export function Drop() {
   return (
-    <section id="drop" data-tone="navy" data-scene-tone="navy">
-      <div className="surface relative flex min-h-[min(88svh,900px)] items-end justify-center overflow-clip pt-28 pb-10 md:pb-14">
+    <section id="drop" data-tone="navy">
+      <div
+        data-scene-tone="navy"
+        className="scene relative flex min-h-[min(100svh,1000px)] items-end justify-center overflow-clip pt-28 pb-10 md:pb-14"
+        style={{ "--prev": "var(--color-foam)" } as React.CSSProperties}
+      >
         <div className="relative w-[min(80vw,38rem,58svh)] [container-type:inline-size]" aria-hidden="true">
           <div className="pt-[42cqw]" />
           <div className="relative">
@@ -83,7 +87,7 @@ export function Drop() {
         </svg>
       </div>
 
-      <div id="contact" data-tone="foam" data-scene-tone="foam" className="surface gutter scroll-mt-0 pt-24 pb-24 md:pt-28 md:pb-32">
+      <div id="contact" data-tone="foam" className="surface gutter scroll-mt-0 pt-24 pb-24 md:pt-28 md:pb-32">
         <div className="grid gap-x-[6vw] gap-y-6 lg:grid-cols-2 lg:items-end">
           <h2 className="type-section">Business enquiries</h2>
           <p className="max-w-[46ch]">
@@ -110,7 +114,7 @@ export function Drop() {
 export function Footer() {
   return (
     <footer data-tone="navy" className="surface gutter pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))] md:pt-20">
-      <Logo className="block text-[clamp(3.25rem,13.6vw,15rem)]" />
+      <Logo className="h-auto w-[clamp(12rem,24vw,21rem)]" />
       <div className="mt-10 flex flex-col gap-x-10 gap-y-2 md:mt-14 md:flex-row md:flex-wrap md:items-center">
         <p className="md:mr-auto">{site.area}</p>
         <a href={telHref} className="text-link self-start">Call {site.phoneDisplay}</a>
