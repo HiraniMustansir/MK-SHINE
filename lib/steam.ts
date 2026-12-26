@@ -102,7 +102,7 @@ function dropSprite() {
 
 /**
  * The contact scene as a steamed-up window at night: the packs stand behind it, drops run
- * down it, and the pointer wipes it clear. Without WebGL 2 the packs are simply shown.
+ * down it, and the pointer wipes it clear. One long glide of a finger clears all of it. Without WebGL 2 the packs are simply shown.
  * With `still` it is one quiet picture, already wiped.
  */
 export function startSteam(section: HTMLElement, still = false) {
@@ -250,18 +250,35 @@ export function startSteam(section: HTMLElement, still = false) {
 
   let last: { x: number; y: number } | null = null;
   let touched = -99;
-  const onMove = (e: PointerEvent) => {
+  /** How far one finger has glided, and the clearing that spreads from it over the whole window. */
+  let glide = 0;
+  let melt: { x: number; y: number; reach: number; light: number } | null = null;
+  const moveTo = (clientX: number, clientY: number, finger: boolean) => {
     const box = canvas.getBoundingClientRect();
-    const at = { x: e.clientX - box.left, y: e.clientY - box.top };
+    const at = { x: clientX - box.left, y: clientY - box.top };
     touched = now();
     // Small moves add up to one stroke.
     if (last && Math.hypot(at.x - last.x, at.y - last.y) < 7) return;
-    if (last) wipe(last.x, last.y, at.x, at.y, brush(), 11);
+    if (last) {
+      wipe(last.x, last.y, at.x, at.y, brush() * (finger ? 1.3 : 1), 11);
+      if (finger) glide += Math.hypot(at.x - last.x, at.y - last.y);
+      if (glide > w * 0.5) melt ??= { ...at, reach: 0, light: 1 };
+    }
     last = at;
   };
-  const onLeave = () => (last = null);
-  const onUp = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") last = null;
+  const onLeave = () => {
+    last = null;
+    glide = 0;
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") moveTo(e.clientX, e.clientY, false);
+  };
+  // Fingers come as touch events: unlike pointer events they go on while the page scrolls,
+  // so one glide is never cut short, whichever way it goes.
+  const onTouch = (e: TouchEvent) => {
+    const finger = e.touches[0];
+    if (e.touches.length === 1 && finger) moveTo(finger.clientX, finger.clientY, true);
+    else onLeave();
   };
 
   let previous = 0;
@@ -269,6 +286,15 @@ export function startSteam(section: HTMLElement, still = false) {
   let handStart = -1;
   let handLast = -99;
   const step = (t: number, dt: number) => {
+    if (melt) {
+      const { x, y } = melt;
+      melt.reach = Math.min(1, melt.reach + dt / 1.1);
+      // It stays clear for a while after the last touch, then mists over again.
+      melt.light = gsap.utils.clamp(0, 1, melt.light + (t - touched < 7 ? dt / 0.6 : -dt / 3.5));
+      const r = melt.reach * Math.hypot(w, h);
+      if (melt.reach < 1) beads = beads.filter((b) => Math.hypot(b.x - x, b.y - y) > r * 0.8);
+      if (!melt.light) melt = null;
+    }
     // By itself, now and then, until someone takes over.
     if (handStart < 0 && t - touched > 7 && t - handLast > 9) {
       const top = canvas.getBoundingClientRect().top + area.y + area.h * 0.45;
@@ -328,6 +354,15 @@ export function startSteam(section: HTMLElement, still = false) {
     m.lineCap = "round";
     m.scale(0.25, 0.25);
     const alive = (s: Stroke) => t - s.born < s.life;
+    if (melt) {
+      const r = Math.max(1, melt.reach * 1.3 * Math.hypot(w, h));
+      const v = Math.round(255 * melt.light);
+      const spread = m.createRadialGradient(melt.x, melt.y, 0, melt.x, melt.y, r);
+      spread.addColorStop(0.77, `rgb(${v} ${v} ${v})`);
+      spread.addColorStop(1, "#000");
+      m.fillStyle = spread;
+      m.fillRect(0, 0, w, h);
+    }
     strokes = strokes.filter(alive);
     trails = trails.filter(alive);
     // Drawn narrower and brighter towards the middle, for a soft rim.
@@ -422,8 +457,8 @@ export function startSteam(section: HTMLElement, still = false) {
     section.addEventListener("pointermove", onMove);
     section.addEventListener("pointerdown", onMove);
     section.addEventListener("pointerleave", onLeave);
-    section.addEventListener("pointercancel", onLeave);
-    section.addEventListener("pointerup", onUp);
+    for (const name of ["touchstart", "touchmove"] as const) section.addEventListener(name, onTouch, { passive: true });
+    for (const name of ["touchend", "touchcancel"] as const) section.addEventListener(name, onLeave);
     gsap.ticker.add(tick);
   }
 
@@ -436,8 +471,8 @@ export function startSteam(section: HTMLElement, still = false) {
     section.removeEventListener("pointermove", onMove);
     section.removeEventListener("pointerdown", onMove);
     section.removeEventListener("pointerleave", onLeave);
-    section.removeEventListener("pointercancel", onLeave);
-    section.removeEventListener("pointerup", onUp);
+    for (const name of ["touchstart", "touchmove"] as const) section.removeEventListener(name, onTouch);
+    for (const name of ["touchend", "touchcancel"] as const) section.removeEventListener(name, onLeave);
     document.documentElement.classList.remove("covered");
     delete section.dataset.steam;
     for (const l of [packs, wiped, drops]) l.free();

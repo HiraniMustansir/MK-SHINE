@@ -159,18 +159,23 @@
   /* Hero */
   .hero {
     --h: max(100svh, 640px);
-    --active-h: calc(var(--h) * 0.39);
-    --floor: calc(var(--h) * 0.315);
+    /* Below 64rem everything is stacked, and the pack gets exactly the room the rest leaves. */
+    --name: min(14vw, 7.6svh);
+    --top: 4.75rem;
+    --over: calc(2rem + var(--name) * 1.85);
+    --foot: calc(max(1rem, env(safe-area-inset-bottom)) + 8.6rem);
+    --floor: calc(var(--foot) + 4.9rem);
+    --active-h: min(var(--h) - var(--floor) - var(--top) - var(--over) - 1.6rem, var(--h) * 0.45);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: var(--h);
-    padding-top: 4.75rem;
+    padding-top: var(--top);
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
     background: radial-gradient(circle farthest-corner at center in oklab, var(--tone), color-mix(in oklab, var(--tone) 66%, #000) 50%, color-mix(in oklab, var(--tone) 27%, #000));
   }
   .hero-copy { z-index: 5; }
-  .hero-title { font-weight: 900; font-size: min(14vw, 7.6svh); line-height: 0.84; letter-spacing: -0.04em; }
+  .hero-title { font-weight: 900; font-size: var(--name); line-height: 0.84; letter-spacing: -0.04em; }
   .hero-title > span { display: block; }
   /* The tinted word, as if signed across the first. */
   .hero-script { font-family: var(--font-script); font-weight: 700; font-style: italic; letter-spacing: 0; color: var(--accent); }
@@ -182,7 +187,7 @@
   .hero-steps { display: none; }
   .hero-actions { display: flex; gap: 0.625rem; }
   .hero-side { position: relative; z-index: 5; }
-  .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .hero-cards { display: grid; grid-template-columns: repeat(6, 1fr); }
   .hero-arrows { display: none; }
   .mini {
     position: relative;
@@ -191,28 +196,28 @@
     align-items: center;
     width: 100%;
     height: 100%;
-    padding: 0 0.25rem 0.25rem;
+    justify-content: flex-end;
     text-align: center;
-    --pack-h: 84px;
+    --pack-h: min(4rem, 15.5vw);
   }
   /* All stand on one line; it is brighter under the one on show. */
-  .mini .pack { width: 100%; margin-bottom: 0.7rem; padding-bottom: 0.4rem; border-bottom: 2px solid rgb(255 255 255 / 0.28); }
+  .mini .pack { width: 100%; padding-bottom: 0.4rem; border-bottom: 2px solid rgb(255 255 255 / 0.28); }
+  .mini-name { font-size: 0.875rem; line-height: 1.25; font-weight: 700; }
+  .mini-variant { margin-top: 0.125rem; font-size: 0.8125rem; line-height: 1.25; opacity: 0.8; }
   .mini[aria-pressed="true"] .pack { border-color: #fff; }
   @media (max-width: 63.99rem) {
-    .hero-actions { position: absolute; z-index: 6; inset: auto 0 calc(max(1rem, env(safe-area-inset-bottom)) + 10.75rem); justify-content: center; }
+    .hero-actions { position: absolute; z-index: 6; inset: auto 0 var(--foot); justify-content: center; }
     .hero-copy { text-align: center; }
     .hero-title .hero-script { transform-origin: 50% 100%; }
-    /* The tagline follows the name; the cards stay at the foot. */
-    .hero-side { margin-top: auto; min-height: 9.6rem; }
+    /* The whole range in one row, and the tagline under it. The name is already the headline. */
+    .hero-side { margin-top: auto; }
+    .hero-tagline { order: 1; margin-top: 0.9rem; line-height: 1.5rem; }
+    .mini-name, .mini-variant { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (min-width: 48rem) and (max-width: 63.99rem) { .hero { padding-top: 7rem; --active-h: calc(var(--h) * 0.4); --floor: calc(var(--h) * 0.27); } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .hero { --top: 7rem; } .hero-cards { max-width: 34rem; margin-inline: auto; } }
   @media (max-width: 47.99rem) and (max-height: 46rem) {
-    .hero { --active-h: calc(var(--h) * 0.31); --floor: calc(var(--h) * 0.385); }
+    .hero { --name: min(12.5vw, 7svh); --over: calc(var(--name) * 1.85); --floor: calc(var(--foot) + 4.4rem); }
     .hero-variant { display: none; }
-    .hero-side { min-height: 0; }
-    .hero-title { font-size: min(12.5vw, 7svh); }
-    .mini { --pack-h: 64px; padding-bottom: 0.7rem; }
-    .hero-actions { bottom: 10.9rem; }
     .hero-actions .btn { min-height: 46px; }
   }
   @media (min-width: 64rem) {
@@ -237,9 +242,10 @@
     .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 1.25rem; }
     .hero-cards { display: flex; gap: 0; }
     .hero-cards > li { width: min(8.25rem, 9vw); }
-    .hero-cards > li[hidden] { display: none; }
+    .hero-cards > li[data-off="true"] { display: none; }
     .hero-arrows { display: flex; gap: 0.75rem; }
-    .mini { --pack-h: 128px; }
+    .mini { --pack-h: 128px; justify-content: flex-start; padding: 0 0.25rem 0.25rem; }
+    .mini .pack { margin-bottom: 0.7rem; }
   }
 
   /* The pack hangs from its floor line, leaning a little; the pose comes from lib/hero-motion.ts. */
@@ -284,16 +290,12 @@
   @media (max-width: 63.99rem) {
     .hero .float { max-width: 9rem; }
     .n1 { top: 31%; left: -5%; width: 25vw; }
-    .n2 { top: 60%; left: 4%; width: 17vw; }
+    .n2 { top: 57%; left: 5%; width: 16vw; }
     .n3 { top: 27%; left: 80%; width: 27vw; }
-    .n4, .n5, .f1, .f4 { display: none; }
-    .c1 { top: 60%; left: -14%; width: 34vw; }
-    .c2 { display: none; }
+    .n4, .n5, .n7, .n9, .f1, .f2, .f4, .c2 { display: none; }
+    .c1 { top: 66%; left: -15%; width: 28vw; }
     .n6 { top: 54%; left: 79%; width: 20vw; }
-    .n7 { top: 47%; left: 22%; width: 8vw; }
     .n8 { top: 44%; left: 74%; width: 10vw; }
-    .n9 { top: 51%; left: 10%; width: 9vw; }
-    .f2 { width: 18vw; left: 84%; }
     .f3 { width: 14vw; }
   }
 
@@ -352,7 +354,7 @@
   @media (hover: hover) { .audience ul:hover li:not(:hover) { color: rgb(255 255 255 / 0.5); } }
 
   /* Contact: words on a steamed-up window. The canvas covers the packs with its own drawing of them. */
-  .contact { scroll-margin-top: -20svh; position: relative; display: flex; flex-direction: column; min-height: 100svh; margin-top: -24svh; overflow: clip; }
+  .contact { touch-action: pan-y pinch-zoom; scroll-margin-top: -20svh; position: relative; display: flex; flex-direction: column; min-height: 100svh; margin-top: -24svh; overflow: clip; }
   .steam { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; mask-image: linear-gradient(transparent, #000 32svh); }
   .contact[data-steam="on"] .steam { opacity: 1; }
   .contact-words { position: relative; z-index: 2; display: grid; justify-items: start; padding: 34svh max(1.25rem, min(4vw, 5rem)) 0; }
@@ -456,6 +458,10 @@
   pointer-events: none;
   background: linear-gradient(rgb(2 8 18 / 0.88), rgb(2 8 18 / 0.66) 55%, transparent);
   transition: opacity 300ms;
+}
+/* On a phone words pass right under the logo, so the shade is nearly solid there. */
+@media (max-width: 47.99rem) {
+  .site-header::before { inset: 0 0 -1.5rem; background: linear-gradient(rgb(2 8 18 / 0.97) 68%, transparent); }
 }
 .site-header[data-at-top="true"]::before { opacity: 0; }
 

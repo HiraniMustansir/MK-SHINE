@@ -12,6 +12,7 @@ import { openPanel } from "@/lib/panel";
 
 const COUNT = products.length;
 const AUTOPLAY = 5;
+/** Cards at a time on wide screens; phones show the whole range in one row. */
 const PAGE = 3;
 const wrap = (n: number) => ((n % COUNT) + COUNT) % COUNT;
 
@@ -240,7 +241,7 @@ export function Hero() {
       <div className="hero-side">
         <ul className="hero-cards" aria-label="The MK SHINE range">
           {products.map((p, i) => (
-            <li key={p.slug} hidden={Math.floor(i / PAGE) !== page}>
+            <li key={p.slug} data-off={Math.floor(i / PAGE) !== page}>
               <button
                 type="button"
                 data-pick={p.slug}
@@ -253,8 +254,8 @@ export function Hero() {
                 }}
               >
                 <PackStage product={p} size="1 L" decorative shadow={false} />
-                <span className="block text-[0.875rem] leading-tight font-[700]">{p.name}</span>
-                <span className="mt-0.5 block text-[0.8125rem] leading-tight text-soft">{p.variant}</span>
+                <span className="mini-name">{p.name}</span>
+                <span className="mini-variant">{p.variant}</span>
               </button>
             </li>
           ))}

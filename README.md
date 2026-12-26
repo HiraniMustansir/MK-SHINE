@@ -155,11 +155,11 @@ For product enquiries and business orders:
 
 From top to bottom, the page has:
 
-1. **First screen.** One product at a time in a pool of light, with petals, lemons or water drops around it. Visitors can swipe, use the arrow keys or pick a product.
+1. **First screen.** One product at a time in a pool of light, with petals, lemons or water drops around it. Visitors can swipe, use the arrow keys or pick a product. Phones show all six products in one row.
 2. **Six product scenes.** The bottle stays on screen while each product's colour blends into the next.
 3. **Range.** Every product on a shelf. Clicking one opens its details.
 4. **About** and **who the products are for.**
-5. **Contact.** The six packs stand behind a steamed-up window that visitors can wipe clear, next to the call and WhatsApp buttons.
+5. **Contact.** The six packs stand behind a steamed-up window that visitors can wipe clear (one long finger glide clears all of it), next to the call and WhatsApp buttons.
 
 Also included:
 
