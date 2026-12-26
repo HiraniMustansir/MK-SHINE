@@ -153,7 +153,7 @@ Draw the bucket as an original SVG in navy and white with a red handle. It must 
 
 - Heading: “Business enquiries”
 - Text: “Looking for a reliable cleaning-products supplier? Contact MK SHINE for product enquiries and business orders.”
-- Actions: “Call 72760 97194”, “Message on WhatsApp”, “Instagram @mkshine.official”
+- Actions: “Contact us” (calls +91 72760 97194), “Message on WhatsApp”, “Instagram @mkshine.official”
 
 The WhatsApp message is pre-filled: “Hi MK SHINE, I would like to know more about \[product\].” Without a chosen product it says “your cleaning products”.
 

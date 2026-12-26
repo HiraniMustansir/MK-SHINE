@@ -25,17 +25,19 @@ export function Contact() {
     >
       <canvas className="steam" aria-hidden="true" />
       <div className="contact-words">
-        <h2 className="type-section">Business enquiries</h2>
+        <h2 className="type-display">Business enquiries</h2>
         <p className="mt-5 max-w-[40ch] md:text-[1.1875rem]">
           Looking for a reliable cleaning-products supplier? Contact MK SHINE for product enquiries and business orders.
         </p>
-        <a href={telHref} className="phone" aria-label={`Call ${site.phoneDisplay}`}>
-          {site.phoneDisplay}
-        </a>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div className="mt-8 flex flex-wrap gap-2.5 md:mt-10">
+          <a href={telHref} className="btn btn-main" aria-label={`Contact us, call ${site.phoneDisplay}`}>Contact us</a>
           {site.whatsappEnabled && (
-            <a href={enquiryHref()} target="_blank" rel="noopener" className="btn btn-main">Message on WhatsApp</a>
+            <a href={enquiryHref()} target="_blank" rel="noopener" className="btn btn-line">Message on WhatsApp</a>
           )}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-8 gap-y-1">
+          {/* For computers that cannot call. */}
+          <p className="flex min-h-11 items-center">{site.phoneDisplay}</p>
           <a href={instagramHref} target="_blank" rel="noopener" className="text-link">Instagram @{site.instagram}</a>
         </div>
       </div>

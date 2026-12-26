@@ -2,7 +2,7 @@ export const site = {
   name: "MK SHINE",
   tagline: "Powerful Cleaning, Lasting Freshness.",
   area: "Vasai (West), Maharashtra",
-  phoneDisplay: "72760 97194",
+  phoneDisplay: "+91 72760 97194",
   phone: "+917276097194",
   whatsapp: "917276097194",
   /** Confirmed by the owner. Set to false if the number ever leaves WhatsApp. */

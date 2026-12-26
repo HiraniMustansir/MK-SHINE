@@ -29,7 +29,7 @@ export function About() {
       </div>
 
       <div className="about-words gutter">
-        <h2 className="type-section">Everyday cleaning, made for every kind of customer.</h2>
+        <h2 className="type-display">Everyday cleaning, made for every kind of customer.</h2>
         <p>
           MK SHINE offers cleaning products for retail, household and commercial use. The range covers floor care,
           dishwashing, toilet cleaning and liquid hand soap, with a choice of fragrances.
