@@ -1,6 +1,5 @@
 import { startAbout } from "@/lib/about-motion";
 import { startAudience } from "@/lib/audience-motion";
-import { startDrop } from "@/lib/drop-stage";
 import { gsap, MOTION_OK } from "@/lib/motion";
 import { startRange } from "@/lib/range-motion";
 
@@ -14,6 +13,27 @@ export function startScenes() {
   add("range", MOTION_OK, startRange);
   add("about", MOTION_OK, startAbout);
   add("audience", MOTION_OK, startAudience);
-  add("drop", MOTION_OK, startDrop);
-  return () => mm.revert();
+
+  // The window needs its own code and a second WebGL context: only once it is a few screens away.
+  let gone = false;
+  const contact = document.getElementById("contact");
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!contact || !entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      void import("@/lib/steam").then(({ startSteam }) => {
+        if (gone) return;
+        const quiet = "(prefers-reduced-motion: reduce)";
+        mm.add(MOTION_OK, () => startSteam(contact));
+        mm.add(quiet, () => startSteam(contact, true));
+      });
+    },
+    { rootMargin: "250% 0px" },
+  );
+  if (contact) near.observe(contact);
+  return () => {
+    gone = true;
+    near.disconnect();
+    mm.revert();
+  };
 }

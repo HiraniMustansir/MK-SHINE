@@ -59,14 +59,14 @@ export function Header() {
         <a href="#top" className="flex min-h-11 items-center justify-self-start" aria-label="MK SHINE, back to top">
           <Logo small className="h-[54px] w-auto md:h-[68px]" />
         </a>
-        <nav aria-label="Main" className="glass hidden gap-1 rounded-full p-1.5 md:flex">
+        <nav aria-label="Main" className="hidden gap-9 md:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="pill flex items-center">
+            <a key={l.href} href={l.href} className="nav-link">
               {l.label}
             </a>
           ))}
         </nav>
-        <a href="#contact" className="btn btn-dark hidden justify-self-end md:inline-flex">
+        <a href="#contact" className="btn btn-line hidden justify-self-end md:inline-flex">
           Enquire
         </a>
         <details
@@ -78,10 +78,10 @@ export function Header() {
             menu.current?.querySelector("summary")?.focus();
           }}
         >
-          <summary className="glass flex min-h-11 cursor-pointer items-center rounded-full px-5 text-[0.9375rem] font-[600]">Menu</summary>
-          <nav aria-label="Main" className="menu-sheet absolute inset-x-3 top-full grid rounded-[28px] p-3">
+          <summary className="nav-link cursor-pointer px-1">Menu</summary>
+          <nav aria-label="Main" className="menu-sheet absolute inset-x-0 top-full grid px-1 py-4">
             {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={closeMenu} className="type-section px-4 py-3 text-[2.25rem]">
+              <a key={l.href} href={l.href} onClick={closeMenu} className="type-section px-4 py-3 text-[3rem]">
                 {l.label}
               </a>
             ))}

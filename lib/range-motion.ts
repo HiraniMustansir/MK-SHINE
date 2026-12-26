@@ -36,8 +36,8 @@ export function startRange(section: HTMLElement) {
   const onFilter = () => {
     gsap.fromTo(
       shelf.querySelectorAll(".shelf-pack"),
-      { y: -46, rotation: () => gsap.utils.random(-5, 5) },
-      { y: 0, rotation: 0, duration: 0.7, ease: "bounce.out", stagger: 0.06, overwrite: true, clearProps: "transform" },
+      { y: 26, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.05, overwrite: true, clearProps: "transform,opacity" },
     );
   };
   section.addEventListener("filter", onFilter);

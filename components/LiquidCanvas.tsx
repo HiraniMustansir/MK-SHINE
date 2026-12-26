@@ -32,7 +32,7 @@ export function LiquidCanvas() {
       let spent = 0;
       let lowered = false;
       const tick = (time: number, delta: number) => {
-        if (document.hidden || document.querySelector("dialog[open]")) return;
+        if (document.hidden || document.querySelector("dialog[open]") || root.classList.contains("covered")) return;
         view.frame(time);
         root.classList.add("liquid");
         if (++frames <= 30 || delta > 250) return;

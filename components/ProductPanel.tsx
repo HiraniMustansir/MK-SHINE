@@ -115,7 +115,7 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
       <div data-panel="fill" aria-hidden="true" className="panel-fill" />
       <div data-panel="bar" className="flex items-center justify-between gap-4">
         <p className="type-label">{product.category}</p>
-        <button type="button" onClick={closePanel} className="btn btn-dark min-h-11">
+        <button type="button" onClick={closePanel} className="btn btn-line min-h-11">
           Close
         </button>
         <noscript>
@@ -146,10 +146,10 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
           <p className="mt-3 text-[1.25rem] leading-tight font-[600]">{product.variant}</p>
           <p className="mt-4 max-w-[62ch] text-soft">{product.description}</p>
 
-          <div className="glass mt-6 grid gap-6 rounded-[28px] p-6 sm:grid-cols-2">
+          <div className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-2">
             <div>
               <h3 className="type-label">Key features</h3>
-              <ul className="mt-2 list-disc pl-5">
+              <ul className="rows mt-2">
                 {product.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
@@ -170,7 +170,7 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
                   type="button"
                   aria-pressed={s === size}
                   onClick={() => setPicked({ slug: product.slug, size: s })}
-                  className="pill glass min-w-20"
+                  className="size"
                 >
                   {s}
                 </button>
@@ -180,7 +180,7 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
 
           {/* Stays in reach while the details scroll on a phone. */}
           <div className="sticky bottom-0 z-10 mt-2 py-4 lg:static">
-            <a href={enquiryHref(product)} className="btn btn-accent w-full sm:w-auto" target="_blank" rel="noopener">
+            <a href={enquiryHref(product)} className="btn btn-main w-full sm:w-auto" target="_blank" rel="noopener">
               Enquire about this product
             </a>
           </div>
@@ -188,10 +188,10 @@ function PanelBody({ product, onNewPhoto }: { product: Product; onNewPhoto: () =
       </div>
 
       <nav data-panel="nav" aria-label="More products" className="flex justify-between gap-6">
-        <button type="button" className="btn btn-dark min-h-11" onClick={() => swapPanel(previous.slug)}>
+        <button type="button" className="btn btn-line min-h-11" onClick={() => swapPanel(previous.slug)}>
           <span className="sr-only">{`${previous.name}, ${previous.variant}: `}</span>Previous
         </button>
-        <button type="button" className="btn btn-dark min-h-11" onClick={() => swapPanel(next.slug)}>
+        <button type="button" className="btn btn-line min-h-11" onClick={() => swapPanel(next.slug)}>
           <span className="sr-only">{`${next.name}, ${next.variant}: `}</span>Next
         </button>
       </nav>

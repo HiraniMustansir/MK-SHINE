@@ -98,20 +98,15 @@ export function Floods() {
                 <p data-part="rest" className="flood-text mt-3 max-w-[25rem] text-soft">{p.description}</p>
               </div>
 
-              <div data-part="card" className="flood-card glass">
-                <h3 className="text-[0.9375rem] text-soft max-lg:sr-only">Key features</h3>
+              <div data-part="card" className="flood-card">
+                <h3 className="font-[700] max-lg:sr-only">Key features</h3>
                 <ul className="flood-features">
                   {p.features.map((f) => (
-                    <li key={f} data-part="feature">
-                      <svg viewBox="0 0 20 20" className="mt-[0.2em] h-[1.05em] shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m4 10.5 4 4 8-9" />
-                      </svg>
-                      <span>{f}</span>
-                    </li>
+                    <li key={f} data-part="feature">{f}</li>
                   ))}
                 </ul>
-                <p className="border-t border-white/15 pt-4 text-soft max-lg:hidden">Pack sizes: <span className="text-white">{p.sizes.join(", ")}</span></p>
-                <ProductLink slug={p.slug} className="btn btn-main w-full">
+                <p className="text-soft max-lg:hidden">Pack sizes: <span className="text-white">{p.sizes.join(", ")}</span></p>
+                <ProductLink slug={p.slug} className="btn btn-main max-lg:w-full lg:justify-self-start">
                   View details<span className="sr-only">{`: ${p.name}, ${p.variant}`}</span>
                 </ProductLink>
               </div>

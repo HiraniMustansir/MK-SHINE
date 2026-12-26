@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bubbles } from "@/components/Bubbles";
 import { PackStage } from "@/components/PackStage";
 import { products } from "@/content/products";
 import { site } from "@/content/site";
@@ -181,7 +180,6 @@ export function Hero() {
       className="hero scene gutter relative overflow-clip"
       style={{ "--next": "var(--tone)" } as React.CSSProperties}
     >
-      <Bubbles />
       <Floats names={far} depth={-15} kind="far" />
       <Floats names={behind} depth={-30} kind="near" />
 
@@ -201,19 +199,11 @@ export function Hero() {
         </p>
         <div className="hero-actions">
           <a href="#range" className="btn btn-main">See the range</a>
-          <a href="#contact" className="btn btn-second">Enquire</a>
+          <a href="#contact" className="btn btn-line">Enquire</a>
         </div>
-        <p className="hero-badge">
-          <span className="glass grid size-12 place-items-center rounded-xl" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-              <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
-              <circle cx="12" cy="9.5" r="2.4" />
-            </svg>
-          </span>
-          <span>
-            <span className="block text-[0.8125rem] text-soft">Manufactured and marketed from</span>
-            <span className="block text-[0.9375rem] font-[600]">{site.area}</span>
-          </span>
+        <p className="hero-place text-soft">
+          Manufactured and marketed from <br />
+          {site.area}
         </p>
       </div>
 
@@ -250,15 +240,15 @@ export function Hero() {
                 data-pick={p.slug}
                 data-tone={p.liquid}
                 aria-pressed={i === active}
-                className="mini glass"
+                className="mini"
                 onClick={(e) => {
                   setPlaying(false);
                   show(i, e.detail ? { x: e.clientX, y: e.clientY } : undefined);
                 }}
               >
                 <PackStage product={p} decorative shadow={false} />
-                <span className="block text-[0.8125rem] leading-tight font-[600]">{p.name}</span>
-                <span className="mt-0.5 block text-[0.75rem] leading-tight text-soft">{p.variant}</span>
+                <span className="block text-[0.875rem] leading-tight font-[700]">{p.name}</span>
+                <span className="mt-0.5 block text-[0.8125rem] leading-tight text-soft">{p.variant}</span>
               </button>
             </li>
           ))}
@@ -268,7 +258,7 @@ export function Hero() {
             <button
               type="button"
               onClick={() => setPlaying((v) => !v)}
-              className="round glass"
+              className="round"
               aria-label={playing ? "Pause the carousel" : "Play the carousel"}
             >
               <svg viewBox="0 0 24 24" className="h-4" fill="currentColor" aria-hidden="true">
@@ -280,7 +270,7 @@ export function Hero() {
             <button
               key={by}
               type="button"
-              className="round glass"
+              className="round"
               aria-label={by < 0 ? "Previous product" : "Next product"}
               onClick={() => {
                 setPlaying(false);

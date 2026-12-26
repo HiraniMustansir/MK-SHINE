@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { products } from "@/content/products";
 import { onScrollFrame, watchScenes } from "@/lib/scenes";
 
-/** Six dots that show where you are in the six floods. */
+/** Six marks that show where you are in the six floods. */
 export function DropRail({ onPick }: { onPick: (index: number) => boolean }) {
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function DropRail({ onPick }: { onPick: (index: number) => boolean }) {
         >
           Skip to all products
         </a>
-        <nav aria-label="Jump to a product" className="glass pointer-events-auto absolute top-[29svh] right-1 -translate-y-1/2 rounded-full md:top-1/2 md:right-4">
+        <nav aria-label="Jump to a product" className="pointer-events-auto absolute top-[29svh] right-1 -translate-y-1/2 md:top-1/2 md:right-4">
           <ol>
             {products.map((p, i) => (
               <li key={p.slug}>
@@ -48,9 +48,9 @@ export function DropRail({ onPick }: { onPick: (index: number) => boolean }) {
                   }}
                   aria-label={`${p.name}, ${p.variant}`}
                   aria-current={i === active ? "step" : undefined}
-                  className="grid size-11 place-items-center"
+                  className="grid size-11 items-center pr-1.5"
                 >
-                  <span className={`block w-1.5 rounded-full transition-[height,background-color] duration-300 ${i === active ? "h-7 bg-accent" : "h-1.5 bg-white/55"}`} />
+                  <span className={`block h-0.5 justify-self-end transition-[width,background-color] duration-300 ${i === active ? "w-8 bg-white" : "w-3.5 bg-white/55"}`} />
                 </a>
               </li>
             ))}

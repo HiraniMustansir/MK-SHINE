@@ -9,7 +9,7 @@ import { instagramHref, site, siteUrl } from "@/content/site";
 import { findProduct } from "@/content/products";
 import { About } from "@/scenes/About";
 import { Audience } from "@/scenes/Audience";
-import { Drop, Footer } from "@/scenes/Drop";
+import { Contact } from "@/scenes/Contact";
 import { Floods } from "@/scenes/Floods";
 import { Hero } from "@/scenes/Hero";
 import { Range } from "@/scenes/Range";
@@ -78,9 +78,8 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         <Range />
         <About />
         <Audience />
-        <Drop />
+        <Contact />
       </main>
-      <Footer />
       <EnquireBar />
       <ProductPanel />
     </>

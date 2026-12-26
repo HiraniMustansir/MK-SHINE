@@ -18,6 +18,7 @@ const fragmentShader = /* glsl */ `
   uniform vec2 uSize;
   uniform float uTime;
   uniform float uStir;
+  uniform float uPage; // Scroll position, in screens.
   uniform float uBand;
   uniform vec3 uColour[${MAX_COLOURS}];
   uniform float uEdge[${MAX_COLOURS}];
@@ -100,11 +101,13 @@ const fragmentShader = /* glsl */ `
     }
 
     c.x += flow * 0.03 + gloss;
-    // Lit from the middle, nearly black at the corners.
-    float edge = length((px / uSize - 0.5) * 2.0) / 1.4142;
-    c *= mix(1.04, 0.26, smoothstep(0.0, 1.0, edge));
-    // A little grain, or the long gradients show bands.
-    gl_FragColor = vec4(toRgb(c) + (hash(px + fract(uTime)) - 0.5) / 160.0, 1.0);
+    // One lamp, in the middle for the first scene, then to one side or the other as the page goes on.
+    float away = smoothstep(0.0, 1.0, uPage);
+    vec2 lamp = away * vec2(0.24 * sin(uPage * 0.8 + 0.6), -0.14);
+    float edge = length((px / uSize - 0.5 - lamp) * 2.0) / 1.4142;
+    c *= mix(1.08, 0.2, smoothstep(0.0, 1.0, edge));
+    // Film grain; it also keeps bands out of the long gradients.
+    gl_FragColor = vec4(toRgb(c) + (hash(px + fract(uTime)) - 0.5) / 48.0, 1.0);
   }
 `;
 
@@ -118,6 +121,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
     uSize: { value: new Vector2(1, 1) },
     uTime: { value: 0 },
     uStir: { value: 0 },
+    uPage: { value: 0 },
     uBand: { value: 200 },
     uColour: { value: Array.from({ length: MAX_COLOURS }, () => new Vector3()) },
     uEdge: { value: new Array<number>(MAX_COLOURS).fill(1e6) },
@@ -204,6 +208,7 @@ export function createLiquid(canvas: HTMLCanvasElement) {
       }
       uniforms.uBand.value = band * ratio;
       uniforms.uStir.value = liquid.turbulence;
+      uniforms.uPage.value = scrollY / innerHeight;
       uniforms.uTime.value = time % 3600;
       renderer.render(scene, camera);
       rendered = true;
