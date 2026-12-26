@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PackStage } from "@/components/PackStage";
+import { ProductLink } from "@/components/ProductLink";
 import { products } from "@/content/products";
-import { site } from "@/content/site";
 import { floats } from "@/lib/floats";
 import type { startHero } from "@/lib/hero-motion";
 import { addRipple, toneHex } from "@/lib/liquid";
@@ -17,6 +17,7 @@ const wrap = (n: number) => ((n % COUNT) + COUNT) % COUNT;
 
 /** Where things float: layer, kind, class with place and size (app/globals.css). */
 const near = ["n1", "n2", "n3", "n4", "n5", "n6"];
+const close = ["c1", "c2"];
 const behind = ["n7", "n8", "n9"];
 const far = ["f1", "f2", "f3", "f4"];
 
@@ -169,6 +170,8 @@ export function Hero() {
 
   const tone = products[active]!.liquid;
   const page = Math.floor(active / PAGE);
+  const shown = products[pack]!;
+  const words = shown.name.split(" ");
 
   return (
     <section
@@ -184,28 +187,30 @@ export function Hero() {
       <Floats names={behind} depth={-30} kind="near" />
 
       <div className="hero-copy">
-        <h1 className="hero-title">
-          <span>
-            Powerful <br className="max-lg:hidden" />
-            Cleaning,{" "}
-          </span>
-          <span className="hero-title-end">
-            Lasting <br className="max-lg:hidden" />
-            Freshness.
-          </span>
-        </h1>
-        <p className="max-w-[25rem] text-soft max-lg:mt-3 lg:mt-8 lg:text-[1.125rem]">
-          Cleaning products for homes, retail shops and commercial use.
-        </p>
+        {/* Out with the old pack, in with the new one: see data-away in app/globals.css. */}
+        <div className="hero-name" data-away={active !== pack}>
+          <p className="hero-variant">{shown.variant}</p>
+          <p className="hero-title">
+            <span>{words.slice(0, -1).join(" ")} </span>
+            <span className="hero-script">{words.at(-1)}</span>
+          </p>
+          <p className="hero-text">{shown.description.split(". ")[0]!.replace(/\.$/, "")}.</p>
+        </div>
         <div className="hero-actions">
-          <a href="#range" className="btn btn-main">See the range</a>
+          <ProductLink slug={products[active]!.slug} className="btn btn-accent">Explore pack sizes</ProductLink>
           <a href="#contact" className="btn btn-line">Enquire</a>
         </div>
-        <p className="hero-place text-soft">
-          Manufactured and marketed from <br />
-          {site.area}
-        </p>
+        <ol className="hero-steps" aria-hidden="true">
+          {products.map((p, i) => (
+            <li key={p.slug} data-on={i === active} />
+          ))}
+        </ol>
       </div>
+
+      <h1 className="hero-tagline">
+        <span>Powerful cleaning, </span>
+        <span className="hero-script">Lasting freshness.</span>
+      </h1>
 
       <ul ref={arc} aria-label="Product on show" className="arc" onPointerDown={onPointerDown}>
         {products.map((p, i) => (
@@ -223,13 +228,14 @@ export function Hero() {
                 openPanel(p.slug, e.currentTarget);
               }}
             >
-              <PackStage product={p} eager={i === 0} shadow={false} />
+              <PackStage product={p} size="1 L" eager={i === 0} shadow={false} />
             </a>
           </li>
         ))}
       </ul>
 
       <Floats names={near} depth={60} kind="near" />
+      <Floats names={close} depth={130} kind="near" />
 
       <div className="hero-side">
         <ul className="hero-cards" aria-label="The MK SHINE range">
@@ -246,7 +252,7 @@ export function Hero() {
                   show(i, e.detail ? { x: e.clientX, y: e.clientY } : undefined);
                 }}
               >
-                <PackStage product={p} decorative shadow={false} />
+                <PackStage product={p} size="1 L" decorative shadow={false} />
                 <span className="block text-[0.875rem] leading-tight font-[700]">{p.name}</span>
                 <span className="mt-0.5 block text-[0.8125rem] leading-tight text-soft">{p.variant}</span>
               </button>

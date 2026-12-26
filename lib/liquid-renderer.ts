@@ -110,8 +110,8 @@ const fragmentShader = /* glsl */ `
     }
 
     c.x += flow * 0.03 + gloss;
-    // One lamp, in the middle for the first scene, then to one side or the other as the page goes on.
     float away = smoothstep(0.0, 1.0, uPage);
+    // One lamp, in the middle for the first scene, then to one side or the other as the page goes on.
     vec2 lamp = away * vec2(0.24 * sin(uPage * 0.8 + 0.6), -0.14);
     // Light from the upper left on the folds. They mostly darken, so words stay readable.
     vec2 s = p * 0.92 + vec2(0.0, uPage * 0.42);
@@ -124,8 +124,14 @@ const fragmentShader = /* glsl */ `
     vec3 normal = normalize(vec3(-tilt * 0.16, 1.0));
     float lit = dot(normal, normalize(vec3(-0.5, -0.62, 0.6)));
     float shine = pow(max(dot(normal, normalize(vec3(-0.32, -0.45, 0.84))), 0.0), 26.0);
+    vec3 lamp0 = c;
     c *= mix(0.5, 1.1, smoothstep(-0.25, 0.95, lit));
-    c.x += shine * (0.05 + 0.05 * near);
+    // The first scene: a pool of light behind the pack, over calmer folds.
+    vec2 middle = px - uSize * vec2(0.5, 0.47);
+    float pool = exp(-dot(middle, middle)
+      / pow(min(uSize.x * 0.9, uSize.y) * 0.4, 2.0)) * (1.0 - away);
+    c = mix(c, vec3(lamp0.x + 0.235, lamp0.yz * 0.92), pool * 0.85);
+    c.x += shine * (0.042 + 0.042 * near) * (1.0 - pool);
     float edge = length((px / uSize - 0.5 - lamp) * 2.0) / 1.4142;
     c *= mix(1.08, 0.2, smoothstep(0.0, 1.0, edge));
     // Film grain; it also keeps bands out of the long gradients.

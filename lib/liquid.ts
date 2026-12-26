@@ -10,7 +10,7 @@ export const toneHex: Record<Tone, string> = {
   "milk-rose": "#a84a7c",
   gel: "#a84f12",
   power: "#2546cf",
-  aqua: "#0b7f9e",
+  aqua: "#0a7693",
 };
 
 type Lab = [number, number, number];

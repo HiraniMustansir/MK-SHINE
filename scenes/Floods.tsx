@@ -82,7 +82,7 @@ export function Floods() {
                   />
                 ))}
                 <span data-part="pack" className="relative z-[1] block">
-                  <PackStage product={p} decorative shadow={false} />
+                  <PackStage product={p} size="1 L" decorative shadow={false} />
                 </span>
               </div>
 

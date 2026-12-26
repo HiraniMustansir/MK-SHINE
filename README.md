@@ -22,7 +22,7 @@ npm run typecheck
 | Pictures shown when a link is shared | `public/share/`, one per product, 1200 × 630 |
 | Floating petals, lemons, drops | `public/float/`, matched to products in `lib/floats.ts` |
 | Colours | top of `app/globals.css` and `toneHex` in `lib/liquid.ts`; keep both the same |
-| Fonts | `app/layout.tsx` (Sofia Sans Extra Condensed for headings, Sofia Sans for text) |
+| Fonts | `app/layout.tsx` (Sofia Sans; Lobster Two only for the tinted words of the first scene) |
 
 If the number ever leaves WhatsApp, set `whatsappEnabled` to `false` in `content/site.ts`.
 
